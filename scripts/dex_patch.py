@@ -46,9 +46,7 @@ RULES = [
     ('android/view/View', 'systemOverlays', '()I', 'const'),
     ('android/app/Activity', 'isTransitioningToPip', '()Z', 'const'),
     ('android/view/Window', 'setAllowPassThroughOnTouchOutside', '(Z)V', 'void'),
-    ('android/view/MotionEvent', 'obtain',
-     '(JJII[Landroid/view/MotionEvent$PointerProperties;[Landroid/view/MotionEvent$PointerCoords;'
-     'IIFFIIIIII)Landroid/view/MotionEvent;', 'const'),
+    # MotionEvent.obtain -> downgraded to the 14-arg overload in patch_ssh.py
     ('android/app/ApplicationExitInfo', 'getAnrInfo',
      '()Landroid/app/ApplicationExitInfo$AnrInfo;', 'const'),
 
