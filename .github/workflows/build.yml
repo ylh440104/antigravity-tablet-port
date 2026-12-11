@@ -1,0 +1,82 @@
+name: build-port
+
+on:
+  workflow_dispatch:
+    inputs:
+      min_sdk:
+        description: 'minSdkVersion to write into AndroidManifest.xml'
+        default: '33'
+        required: true
+      merge_abi:
+        description: 'merge arm64-v8a native libs from config.arm64_v8a.apk'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: fetch source xapk from release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          ls -l work
+
+      - name: unzip xapk
+        run: |
+          cd work
+          python3 - <<'PY'
+          import os, zipfile
+          zipfile.ZipFile('input.xapk').extractall('src')
+          print(sorted(os.listdir('src'))[:10], '...', len(os.listdir('src')), 'entries')
+          PY
+
+      - name: patch AndroidManifest.xml (byte level, no recompile)
+        run: |
+          cd work
+          python3 ../scripts/patch_manifest.py src/com.google.android.apps.antigravity.apk "${{ inputs.min_sdk }}" patched-AndroidManifest.xml
+
+      - name: repack monolithic apk
+        run: |
+          cd work
+          LIBARG=""
+          if [ "${{ inputs.merge_abi }}" = "true" ]; then LIBARG="--libs src/config.arm64_v8a.apk"; fi
+          python3 ../scripts/repack.py \
+            --base src/com.google.android.apps.antigravity.apk \
+            --manifest patched-AndroidManifest.xml \
+            $LIBARG \
+            --out unsigned.apk
+
+      - name: zipalign + sign
+        run: |
+          cd work
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
+          echo "build-tools: $BT"
+          "$BT/zipalign" -f -p 4 unsigned.apk aligned.apk
+          keytool -genkeypair -keystore ks.jks -storepass android -keypass android \
+            -alias agport -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=AntigravityTabletPort" >/dev/null 2>&1
+          "$BT/apksigner" sign --ks ks.jks --ks-pass pass:android --key-pass pass:android \
+            --out Antigravity-ported.apk aligned.apk
+          "$BT/apksigner" verify --print-certs Antigravity-ported.apk | head -4
+          echo '--- badging ---'
+          "$BT/aapt2" dump badging Antigravity-ported.apk 2>/dev/null | head -6 || true
+          echo '--- manifest dump ---'
+          python3 ../scripts/axml_dump.py Antigravity-ported.apk | head -16
+          ls -l Antigravity-ported.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: antigravity-ported-sdk${{ inputs.min_sdk }}
+          path: work/Antigravity-ported.apk
+          compression-level: 0
+          retention-days: 7
