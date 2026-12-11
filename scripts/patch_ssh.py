@@ -74,6 +74,54 @@ def patch_key_path(path):
 START_ACT = 'Landroid/content/Context;->startActivity(Landroid/content/Intent;)V'
 
 
+NULL_INTENT_METHODS = (
+    '.method public final a(Landroid/net/Uri;)Landroid/content/Intent;',
+    '.method public final b(Landroid/net/Uri;)Landroid/content/Intent;',
+)
+
+
+def patch_dcu_intents(path):
+    """Make dcu.a(Uri)/dcu.b(Uri) return null.
+
+    Those two methods are the ONLY place that builds android-terminal://start/...
+    intents. Returning null means nobody can hand an unresolvable intent to
+    startActivity(); the caller already null-checks it and falls through to the
+    SSH stage instead of throwing ActivityNotFoundException.
+    """
+    with open(path, encoding='utf-8', errors='replace') as f:
+        text = f.read()
+    if not any(m in text for m in NULL_INTENT_METHODS):
+        return 0
+    if not re.search(r'^\.class\b[^\n]*\bLdcu;\s*$', text, re.M):
+        return 0
+    lines = text.split('\n')
+    out = []
+    i = 0
+    n = 0
+    while i < len(lines):
+        cur = lines[i].strip()
+        if cur in NULL_INTENT_METHODS:
+            j = i
+            while j < len(lines) and lines[j].strip() != '.end method':
+                j += 1
+            out.append(cur)
+            out.append('    .locals 1')
+            out.append('')
+            out.append('    const/4 v0, 0x0')
+            out.append('')
+            out.append('    return-object v0')
+            out.append('.end method')
+            i = j + 1
+            n += 1
+            continue
+        out.append(lines[i])
+        i += 1
+    if n:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write('\n'.join(out))
+    return n
+
+
 def patch_start_terminal(path):
     """In bootVm (Ldlu;) drop the startActivity() that hands off to the Android 16
     Terminal app. There is no such app on this ROM, so the call throws
@@ -124,7 +172,7 @@ def patch_observer(path):
 
 def main():
     root = sys.argv[1]
-    kp = ob = st = 0
+    kp = ob = st = ni = 0
     for dirpath, _, names in os.walk(root):
         for n in names:
             if not n.endswith('.smali'):
@@ -133,9 +181,11 @@ def main():
             kp += patch_key_path(p)
             ob += patch_observer(p)
             st += patch_start_terminal(p)
+            ni += patch_dcu_intents(p)
     print('key path -> %s : %d site(s)' % (KEYDIR, kp))
     print('registerContentObserver nop-ed   : %d site(s)' % ob)
     print('Terminal-app startActivity nop-ed: %d site(s)' % st)
+    print('Terminal Intent builders -> null  : %d method(s)' % ni)
     if not kp:
         print('WARNING: SshKeyUtil getFilesDir not found')
     if not ob:
