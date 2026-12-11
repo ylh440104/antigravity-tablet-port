@@ -1,0 +1,55 @@
+name: inspect
+
+on:
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: 'extra smali files to fetch (comma separated, e.g. smali_classes2_dle.smali)'
+        default: 'smali_classes2_dle.smali,smali_classes2_dcn.smali,smali_classes2_dlu.smali,smali_classes2_dli.smali'
+
+permissions:
+  contents: write
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: fetch + decode
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk > /dev/null
+
+      - name: dump VM state enum + state machine helpers
+        run: |
+          cd work
+          rm -rf dump && mkdir -p dump
+          # every smali that mentions the VM state enum or the terminal manager
+          for f in $(grep -rl 'Ldle;\|Ldme;\|Cannot execute command: VM is in state' dec --include='*.smali'); do
+            rel=$(echo "$f" | sed 's|^dec/||' | tr '/' '_')
+            cp "$f" "dump/$rel"
+          done
+          echo "dumped: $(ls dump | wc -l)"
+          ls dump | head -30
+          echo '===== state enum candidates ====='
+          for f in $(grep -rl '^\.class.*Ldle;' dec --include='*.smali'); do
+            echo "--- $f ---"
+            grep -E '^\.field|^\.method|sput-object|const-string' "$f" | head -40
+          done
+          echo '===== who calls TerminalVmManagerImpl.b/d/k/l/m ====='
+          grep -rn --include='*.smali' -E 'Ldme;->[bdklm]\(|Ldme;->[bdklm]-' dec | head -40
+
+      - name: publish
+        run: |
+          mkdir -p out/dump
+          cp -r work/dump/* out/dump/ 2>/dev/null || true
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add out || true
+          git commit -m "inspect: VM state enum + helpers" || echo nothing
+          git push || echo push-failed
