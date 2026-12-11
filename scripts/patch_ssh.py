@@ -68,6 +68,40 @@ def patch_key_path(path):
     return n
 
 
+def patch_auto_confirm(path):
+    """Tap-independent Confirm.
+
+    Confirmed by instrumentation: tapping the Confirm button never reaches
+    SetupViewModel.e() on this device (no AGPORT-e log at all). So instead of
+    relying on the click, call e() from the state builder djl.a(...), which the
+    UI calls on every recomposition. e() is idempotent (it just sets the same
+    state flows), so calling it more than once is harmless.
+    """
+    with open(path, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    if not any(re.match(r'^\.class\b[^\n]*\bLdjl;\s*$', l) for l in lines):
+        return 0
+    target = '.method public final a(Lgaq;)Ljava/lang/Object;'
+    for i, l in enumerate(lines):
+        if l.strip() != target:
+            continue
+        if 'Ldjl;->e()V' in ''.join(lines[i:i + 8]):
+            return 0
+        # insert right after the ".locals" directive
+        ins = i + 1
+        for j in range(i + 1, min(i + 6, len(lines))):
+            if lines[j].strip().startswith('.locals'):
+                ins = j + 1
+                break
+        lines[ins:ins] = [
+            '\n    invoke-virtual {p0}, Ldjl;->e()V\n',
+        ]
+        with open(path, 'w', encoding='utf-8') as f:
+            f.writelines(lines)
+        return 1
+    return 0
+
+
 def patch_trace_confirm(path):
     """Instrumentation only: log at the top of SetupViewModel.e() so we can tell
     whether the Confirm tap actually reaches onWorkspaceConfirmed()."""
@@ -208,7 +242,7 @@ def patch_workspace_h(path):
 
 def main():
     root = sys.argv[1]
-    kp = uri = hh = dw = tr = 0
+    kp = uri = hh = dw = tr = ac = 0
     for dirpath, _, names in os.walk(root):
         for n in names:
             if not n.endswith('.smali'):
@@ -220,11 +254,13 @@ def main():
             dw += patch_default_workspace(p)
             tr += patch_trace_confirm(p)
             tr += patch_trace_h(p)
+            ac += patch_auto_confirm(p)
     print('ssh key -> %s          : %d site(s)' % (KEYDIR, kp))
     print('workspace uri pinned        : %d site(s)' % uri)
     print('workspace h() -> true       : %d site(s)' % hh)
     print('default workspace -> primary:agy : %d site(s)' % dw)
     print('trace hooks installed            : %d site(s)' % tr)
+    print('auto-confirm hook                : %d site(s)' % ac)
 
 
 if __name__ == '__main__':
