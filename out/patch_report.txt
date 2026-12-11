@@ -50,3 +50,4 @@ patched 55 sites in 28 files
 ssh key -> /sdcard/agy          : 2 site(s)
 workspace uri pinned        : 1 site(s)
 workspace h() -> true       : 1 site(s)
+default workspace -> primary:agy : 1 site(s)
