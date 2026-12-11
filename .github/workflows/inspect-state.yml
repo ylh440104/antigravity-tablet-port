@@ -1,0 +1,45 @@
+name: inspect-state
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch + decode
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk >/dev/null
+      - name: dump actual setup state classes
+        run: |
+          cd work
+          rm -rf state && mkdir -p state
+          for c in djj djc djg dje djf djd djl dis; do
+            f=$(find dec -name "$c.smali" | head -1)
+            if [ -n "$f" ]; then cp "$f" "state/$c.smali"; fi
+          done
+          : > states.txt
+          for f in state/*.smali; do
+            echo "########## $f ##########" >> states.txt
+            cat "$f" >> states.txt
+          done
+          wc -l states.txt
+      - name: publish
+        run: |
+          rm -rf out/state && mkdir -p out/state
+          cp -r work/state/* out/state/ 2>/dev/null || true
+          cp work/states.txt out/states.txt
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add out || true
+          git commit -m "inspect setup state classes" || echo nothing
+          git push || echo push-failed
