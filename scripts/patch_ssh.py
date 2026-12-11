@@ -68,6 +68,33 @@ def patch_key_path(path):
     return n
 
 
+def patch_default_workspace(path):
+    """cjm.h() is the default workspace Uri used by step 3 when none is chosen.
+
+    Original:
+        DocumentsContract.buildDocumentUri(
+            "com.android.externalstorage.documents", "primary:Documents")
+
+    We point it at primary:agy, i.e. /sdcard/agy, which removes the need for the
+    user to pick a folder at all.
+    """
+    with open(path, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    if not any('.method public static h()Landroid/net/Uri;' in l for l in lines):
+        return 0
+    if not any('Lcjm;' in l for l in lines):
+        return 0
+    changed = 0
+    for i, l in enumerate(lines):
+        if l.strip() == 'const-string v1, "primary:Documents"':
+            lines[i] = '    const-string v1, "primary:agy"\n'
+            changed += 1
+    if changed:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.writelines(lines)
+    return changed
+
+
 def patch_workspace_uri(path):
     with open(path, encoding='utf-8', errors='replace') as f:
         lines = f.readlines()
@@ -135,7 +162,7 @@ def patch_workspace_h(path):
 
 def main():
     root = sys.argv[1]
-    kp = uri = hh = 0
+    kp = uri = hh = dw = 0
     for dirpath, _, names in os.walk(root):
         for n in names:
             if not n.endswith('.smali'):
@@ -144,9 +171,11 @@ def main():
             kp += patch_key_path(p)
             uri += patch_workspace_uri(p)
             hh += patch_workspace_h(p)
+            dw += patch_default_workspace(p)
     print('ssh key -> %s          : %d site(s)' % (KEYDIR, kp))
     print('workspace uri pinned        : %d site(s)' % uri)
     print('workspace h() -> true       : %d site(s)' % hh)
+    print('default workspace -> primary:agy : %d site(s)' % dw)
 
 
 if __name__ == '__main__':
