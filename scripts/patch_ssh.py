@@ -281,6 +281,12 @@ def patch_djl_state_init(path):
         if l.strip() == 'sget-object p2, Ldjg;->a:Ldjg;':
             lines[i] = '    sget-object p2, Ldjc;->a:Ldjc;\n'
             changed += 1
+        # "Starting Android Terminal App" is the Ldje state. It waits for the
+        # Terminal app to report boot progress, which never happens here. Treat it
+        # as completed (Ldjc) so the UI goes straight to the main screen.
+        elif l.strip() == 'sget-object p0, Ldje;->a:Ldje;':
+            lines[i] = '    sget-object p0, Ldjc;->a:Ldjc;\n'
+            changed += 1
     if changed:
         with open(path, 'w', encoding='utf-8') as f:
             f.writelines(lines)
