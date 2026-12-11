@@ -91,12 +91,20 @@ jobs:
           python3 ../scripts/axml_dump.py Antigravity-ported.apk | head -2
           ls -l Antigravity-ported.apk
 
-      - name: publish apk to the src-v1 release (artifacts are unreachable from the phone)
+      - name: publish apk + patch report
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd work
           ls -l Antigravity-ported.apk
           gh release upload src-v1 Antigravity-ported.apk --clobber --repo "$GITHUB_REPOSITORY"
-          echo '--- also copy the report next to it ---'
-          cat patch_report.txt | head -40
+          echo '--- report ---'
+          cat patch_report.txt
+          mkdir -p ../out
+          cp patch_report.txt ../out/patch_report.txt
+          cd ..
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add out/patch_report.txt || true
+          git commit -m "build: patch report" || echo nothing
+          git push || echo push-failed
