@@ -36,7 +36,7 @@ NEW_BODY = """\
 
     invoke-virtual {v0, v1}, Lgml;->d(Ljava/lang/Object;)V
 
-    sget-object v0, Lfyz;->a:Lfyz;
+    sget-object v0, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
     return-object v0
 .end method
