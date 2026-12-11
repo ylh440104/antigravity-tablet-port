@@ -28,10 +28,16 @@ KEYDIR = '/sdcard/agy'
 def patch_key_path(path):
     """SshKeyUtil.b()/c(): new File(context.getFilesDir(), name)
     -> new File("/sdcard/agy", name)  (internal storage, always readable)
+
+    ONLY the SshKeyUtil class itself may be touched: rewriting
+    File(File,String) -> File(String,String) in any other class corrupts it
+    (that is what broke androidx.core.content.FileProvider).
     """
     with open(path, encoding='utf-8', errors='replace') as f:
         lines = f.readlines()
     if not any(GETFILES in l for l in lines):
+        return 0
+    if not any(re.match(r'^\.class\b[^\n]*\bLdld;\s*$', l) for l in lines):
         return 0
     out = []
     n = 0
