@@ -150,6 +150,43 @@ def patch_start_terminal(path):
     return n
 
 
+SETUP_KEY = '"setup_completed"'
+
+
+def patch_setup_completed(path):
+    """Skip the onboarding wizard.
+
+    SetupViewModel.<init> does:
+        const/4 p3, 0x0
+        ...
+        const-string p2, "setup_completed"
+        invoke-interface {p1, p2, p3}, SharedPreferences;->getBoolean(String,Z)Z
+        iput-boolean p1, p0, Ldjl;->n:Z
+        if-eqz p1, :cond_0          # false -> wizard (never advances on this ROM)
+        sget-object p2, Ldjc;->a    # true  -> main UI
+
+    Flipping the *default* to 1 makes a fresh install go straight to the main UI
+    without touching SharedPreferences globally. Only this class is edited.
+    """
+    with open(path, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    if not any(SETUP_KEY in l for l in lines):
+        return 0
+    if not any(re.match(r'^\.class\b[^\n]*\bLdjl;\s*$', l) for l in lines):
+        return 0
+    key_idx = next(i for i, l in enumerate(lines) if SETUP_KEY in l)
+    for j in range(key_idx, max(-1, key_idx - 20), -1):
+        m = re.match(r'^(\s*)const/4\s+(p\d+|v\d+),\s*0x0\s*$', lines[j].rstrip('\n'))
+        if m:
+            lines[j] = '%sconst/4 %s, 0x1\n' % (m.group(1), m.group(2))
+            with open(path, 'w', encoding='utf-8') as f:
+                f.writelines(lines)
+            return 1
+        if '.method' in lines[j]:
+            break
+    return 0
+
+
 def patch_observer(path):
     with open(path, encoding='utf-8', errors='replace') as f:
         lines = f.readlines()
@@ -172,7 +209,7 @@ def patch_observer(path):
 
 def main():
     root = sys.argv[1]
-    kp = ob = st = ni = 0
+    kp = ob = st = ni = sc = 0
     for dirpath, _, names in os.walk(root):
         for n in names:
             if not n.endswith('.smali'):
@@ -181,10 +218,12 @@ def main():
             kp += patch_key_path(p)
             ob += patch_observer(p)
             st += patch_start_terminal(p)
+            sc += patch_setup_completed(p)
     print('key path -> %s : %d site(s)' % (KEYDIR, kp))
     print('registerContentObserver nop-ed   : %d site(s)' % ob)
     print('Terminal-app startActivity nop-ed: %d site(s)' % st)
     print('Terminal Intent builders -> null  : %d method(s)' % ni)
+    print('onboarding skipped (setup_completed): %d site(s)' % sc)
     if not kp:
         print('WARNING: SshKeyUtil getFilesDir not found')
     if not ob:
