@@ -1,0 +1,80 @@
+name: explore
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  explore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: fetch source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+
+      - name: get apktool
+        run: |
+          cd work
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          ls -l apktool.jar
+          java -jar apktool.jar --version
+
+      - name: decode (no res) and inspect
+        run: |
+          cd work
+          java -jar apktool.jar d -r -f -o dec_nr src/com.google.android.apps.antigravity.apk > /dev/null
+          echo '--- dec_nr top level ---'
+          ls dec_nr
+          echo '--- apktool.yml ---'
+          cat dec_nr/apktool.yml
+          echo '--- dex version ---'
+          python3 - <<'PY'
+          import zipfile
+          z = zipfile.ZipFile('src/com.google.android.apps.antigravity.apk')
+          for n in ('classes.dex', 'classes2.dex', 'classes3.dex'):
+              d = z.read(n)[:8]
+              print(n, d)
+          PY
+
+      - name: locate forNamespace call sites
+        run: |
+          cd work
+          echo '--- grep ---'
+          grep -rn 'forNamespace' dec_nr --include='*.smali' | head -20
+          echo '--- context of each hit ---'
+          for f in $(grep -rl 'forNamespace' dec_nr --include='*.smali' | head -5); do
+            echo "=== $f ==="
+            grep -n -B 18 -A 6 'forNamespace' "$f" | head -60
+          done
+
+      - name: rebuild without resources
+        run: |
+          cd work
+          java -jar apktool.jar b -f --no-res -o rebuilt.apk dec_nr 2>&1 | tail -5
+          ls -l rebuilt.apk || true
+          python3 - <<'PY'
+          import hashlib, zipfile
+          orig = zipfile.ZipFile('src/com.google.android.apps.antigravity.apk')
+          try:
+              new = zipfile.ZipFile('rebuilt.apk')
+          except Exception as e:
+              print('rebuild unusable:', e)
+              raise SystemExit
+          def h(z, n):
+              return hashlib.sha256(z.read(n)).hexdigest()[:16]
+          for n in ('resources.arsc', 'classes.dex'):
+              if n in orig.namelist() and n in new.namelist():
+                  print(n, h(orig, n), h(new, n), 'SAME' if h(orig, n) == h(new, n) else 'DIFF')
+          print('entries orig/new:', len(orig.namelist()), len(new.namelist()))
+          miss = [n for n in orig.namelist() if n not in new.namelist()]
+          print('missing in new:', miss[:10])
+          PY
