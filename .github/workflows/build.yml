@@ -13,7 +13,7 @@ on:
         default: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -46,6 +46,14 @@ jobs:
         run: |
           cd work
           python3 ../scripts/dex_patch.py dec | tee patch_report.txt
+          echo '--- force SSH port 2222 ---'
+          python3 ../scripts/patch_vm.py dec | tee -a patch_report.txt
+          echo '--- verify the connect site ---'
+          grep -rn 'SshBridgeImpl;->connect' dec --include='*.smali' | head -5
+          for f in $(grep -rl 'SshBridgeImpl;->connect' dec --include='*.smali'); do
+            echo "=== $f ==="
+            grep -n -B 12 'SshBridgeImpl;->connect' "$f" | grep -E 'const/16|long-to-int|move-result|connect' | head -8
+          done
 
       - name: rebuild dex
         run: |
@@ -86,11 +94,12 @@ jobs:
           python3 ../scripts/axml_dump.py Antigravity-ported.apk | head -2
           ls -l Antigravity-ported.apk
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: antigravity-ported-sdk${{ inputs.min_sdk }}
-          path: |
-            work/Antigravity-ported.apk
-            work/patch_report.txt
-          compression-level: 0
-          retention-days: 7
+      - name: publish apk to the src-v1 release (artifacts are unreachable from the phone)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd work
+          ls -l Antigravity-ported.apk
+          gh release upload src-v1 Antigravity-ported.apk --clobber --repo "$GITHUB_REPOSITORY"
+          echo '--- also copy the report next to it ---'
+          cat patch_report.txt | head -40
