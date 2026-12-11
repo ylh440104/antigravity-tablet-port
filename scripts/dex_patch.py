@@ -95,6 +95,21 @@ RULES = [
     ('*', 'setAllowPassThroughOnTouchOutside', '(Z)V', 'void'),
     ('*', 'setExtraRenderingInfo',
      '(Landroid/view/accessibility/AccessibilityNodeInfo$ExtraRenderingInfo;)V', 'void'),
+
+    # ---- storage permission: always report "granted" so the setup screen is usable ----
+    ('android/os/Environment', 'isExternalStorageManager', '()Z', 'consttrue'),
+    ('android/os/Environment', 'isExternalStorageLegacy', '()Z', 'consttrue'),
+    ('android/content/Context', 'checkSelfPermission', '(Ljava/lang/String;)I', 'const'),
+    ('androidx/core/content/ContextCompat', 'checkSelfPermission',
+     '(Landroid/content/Context;Ljava/lang/String;)I', 'const'),
+    ('androidx/core/content/PermissionChecker', 'checkSelfPermission',
+     '(Landroid/content/Context;Ljava/lang/String;)I', 'const'),
+    ('androidx/core/app/ActivityCompat', 'shouldShowRequestPermissionRationale',
+     '(Landroid/app/Activity;Ljava/lang/String;)Z', 'const'),
+    ('android/app/AppOpsManager', 'checkOpNoThrow',
+     '(ILjava/lang/String;Ljava/lang/String;)I', 'const'),
+    ('android/app/AppOpsManager', 'unsafeCheckOpNoThrow',
+     '(ILjava/lang/String;Ljava/lang/String;)I', 'const'),
 ]
 
 # Entire framework namespaces that are absent from this ROM: every invocation into
@@ -233,6 +248,8 @@ def patch_file(path, rules, stats):
                     out.append('%sint-to-float %s, %s\n' % (indent, res, res))
                 elif strategy == 'constwide':
                     out.append('%sconst-wide/16 %s, 0x0\n' % (indent, res))
+                elif strategy == 'consttrue':
+                    out.append('%sconst/4 %s, 0x1\n' % (indent, res))
                 else:  # const / null
                     out.append('%sconst/4 %s, 0x0\n' % (indent, res))
                 stats[key] = stats.get(key, 0) + 1
