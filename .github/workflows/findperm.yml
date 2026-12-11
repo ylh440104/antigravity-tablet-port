@@ -1,0 +1,78 @@
+name: findperm
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  findperm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: fetch
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          java -jar apktool.jar --version
+
+      - name: decode WITH resources to resolve the string
+        run: |
+          cd work
+          java -jar apktool.jar d -f -o full src/com.google.android.apps.antigravity.apk > /dev/null 2>&1 || echo "full decode failed"
+          ls full | head
+          echo '--- string ---'
+          grep -rn 'Terminal App Permission Required' full/res 2>/dev/null | head -5
+
+      - name: resolve string name and find users in smali
+        run: |
+          cd work
+          : > perm.txt
+          NAME=$(grep -rho 'name="[^"]*"' full/res/values/strings.xml 2>/dev/null | head -0)
+          # find the string entry line and its name attribute
+          grep -rn 'Terminal App Permission Required' full/res/values*/strings.xml 2>/dev/null > raw.txt || true
+          cat raw.txt >> perm.txt
+          echo >> perm.txt
+          # extract the resource name
+          SNAME=$(sed -n 's/.*name="\([^"]*\)".*/\1/p' raw.txt | head -1)
+          echo "SNAME=$SNAME" >> perm.txt
+          echo >> perm.txt
+          if [ -n "$SNAME" ]; then
+            ID=$(sed -n "s/.*name=\"$SNAME\"[^>]*id=\"\([^\"]*\)\".*/\1/p" full/res/values/public.xml | head -1)
+            echo "ID=$ID" >> perm.txt
+            if [ -n "$ID" ]; then
+              grep -rn --include='*.smali' -i "${ID#0x}" full/smali* 2>/dev/null | head -20 >> perm.txt
+            fi
+          fi
+          echo '--- fallback: grep smali for nearby UI strings ---' >> perm.txt
+          grep -rn --include='*.smali' -i 'Permission Required\|requires approval' full/smali* 2>/dev/null | head -10 >> perm.txt
+          cat perm.txt
+
+      - name: dump classes that reference the permission dialog
+        run: |
+          cd work
+          rm -rf pb && mkdir -p pb
+          if [ -d full/smali_classes2 ]; then
+            for f in $(grep -rl --include='*.smali' -iE 'Permission Required|requires approval|MANAGE_TERMINAL' full/smali* 2>/dev/null); do
+              rel=$(echo "$f" | sed 's|^full/||' | tr '/' '_')
+              cp "$f" "pb/$rel"
+            done
+          fi
+          ls pb | head -20
+          du -sh pb
+
+      - name: publish
+        run: |
+          rm -rf out/perm && mkdir -p out/perm
+          cp -r work/pb/* out/perm/ 2>/dev/null || true
+          cp work/perm.txt out/perm.txt 2>/dev/null || true
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add out || true
+          git commit -m "findperm: permission dialog" || echo nothing
+          git push || echo push-failed
