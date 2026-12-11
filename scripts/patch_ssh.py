@@ -208,7 +208,11 @@ def patch_setup_completed(path):
             '    invoke-static {v0}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;\n',
             '    move-result-object v0\n',
             '    iput-object v0, p0, Ldjl;->l:Landroid/net/Uri;\n',
-            '    invoke-virtual {p0}, Ldjl;->e()V\n',
+            '    const/4 v0, 0x1\n',
+            '    iput-boolean v0, p0, Ldjl;->n:Z\n',
+            '    iget-object v0, p0, Ldjl;->m:Lgml;\n',
+            '    sget-object v1, Ldjc;->a:Ldjc;\n',
+            '    invoke-virtual {v0, v1}, Lgml;->d(Ljava/lang/Object;)V\n',
         ]
         lines[ins:ins] = block
         changed += 1
