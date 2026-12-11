@@ -29,6 +29,11 @@ jobs:
                   android:protectionLevel="signature"/>
 
               <application android:label="Terminal">
+                  <provider
+                      android:name=".StatusProvider"
+                      android:authorities="com.android.virtualization.terminal.provider"
+                      android:exported="true"
+                      android:grantUriPermissions="true"/>
                   <activity android:name=".FakeStartActivity" android:exported="true"
                             android:theme="@android:style/Theme.NoDisplay">
                       <intent-filter>
@@ -54,6 +59,43 @@ jobs:
                   super.onCreate(b);
                   finish();
               }
+          }
+          EOF
+          cat > ft/src/com/android/virtualization/terminal/StatusProvider.java <<'EOF'
+          package com.android.virtualization.terminal;
+
+          import android.content.ContentProvider;
+          import android.content.ContentValues;
+          import android.database.Cursor;
+          import android.net.Uri;
+          import android.os.Bundle;
+
+          /**
+           * Antigravity asks the Terminal app for its VM status via
+           *   ContentResolver.call("com.android.virtualization.terminal.provider",
+           *                        "getVmStatus", null, null)
+           * and reads is_installed / is_running / is_installing / is_foreground
+           * (see TerminalVmManagerImpl.e()). We always answer "installed + running",
+           * which is true from Antigravity's point of view: sshd really is listening
+           * on 127.0.0.1:2222.
+           */
+          public class StatusProvider extends ContentProvider {
+              @Override public boolean onCreate() { return true; }
+
+              @Override public Bundle call(String method, String arg, Bundle extras) {
+                  Bundle b = new Bundle();
+                  b.putBoolean("is_installed", true);
+                  b.putBoolean("is_running", true);
+                  b.putBoolean("is_installing", false);
+                  b.putBoolean("is_foreground", true);
+                  return b;
+              }
+
+              @Override public Cursor query(Uri u, String[] p, String s, String[] a, String o) { return null; }
+              @Override public String getType(Uri u) { return null; }
+              @Override public Uri insert(Uri u, ContentValues v) { return null; }
+              @Override public int delete(Uri u, String s, String[] a) { return 0; }
+              @Override public int update(Uri u, ContentValues v, String s, String[] a) { return 0; }
           }
           EOF
           find ft -type f | head
