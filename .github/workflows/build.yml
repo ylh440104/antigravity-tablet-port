@@ -46,16 +46,11 @@ jobs:
         run: |
           cd work
           python3 ../scripts/dex_patch.py dec | tee patch_report.txt
-          echo '--- force SSH port 2222 ---'
-          python3 ../scripts/patch_vm.py dec | tee -a patch_report.txt
-          echo '--- stub bootVm() ---'
-          python3 ../scripts/patch_bootvm.py dec | tee -a patch_report.txt
-          echo '--- verify the connect site ---'
-          grep -rn 'SshBridgeImpl;->connect' dec --include='*.smali' | head -5
-          for f in $(grep -rl 'SshBridgeImpl;->connect' dec --include='*.smali'); do
-            echo "=== $f ==="
-            grep -n -B 12 'SshBridgeImpl;->connect' "$f" | grep -E 'const/16|long-to-int|move-result|connect' | head -8
-          done
+          echo '--- ssh key path + provider observer ---'
+          python3 ../scripts/patch_ssh.py dec | tee -a patch_report.txt
+          echo '--- verify key util patch ---'
+          grep -rn 'getExternalFilesDir' dec --include='*.smali' | head -5
+          grep -rn 'registerContentObserver' dec --include='*.smali' | head -3
 
       - name: rebuild dex
         run: |
