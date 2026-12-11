@@ -203,19 +203,11 @@ def patch_setup_completed(path):
             if lines[j].strip() == 'return-void':
                 ins = j
                 break
-        block = [
-            '    const-string v0, "file:///sdcard/agy"\n',
-            '    invoke-static {v0}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;\n',
-            '    move-result-object v0\n',
-            '    iput-object v0, p0, Ldjl;->l:Landroid/net/Uri;\n',
-            '    const/4 v0, 0x1\n',
-            '    iput-boolean v0, p0, Ldjl;->n:Z\n',
-            '    iget-object v0, p0, Ldjl;->m:Lgml;\n',
-            '    sget-object v1, Ldjc;->a:Ldjc;\n',
-            '    invoke-virtual {v0, v1}, Lgml;->d(Ljava/lang/Object;)V\n',
-        ]
+        # NOTE: we deliberately do NOT write Ldjl;->n here (it is final) and do not
+        # inject state transitions. The APP_DIRECTORY step is selected in
+        # djl.a(Lgaq;) and is neutralised by patch_djl_step_source().
+        block = []
         lines[ins:ins] = block
-        changed += 1
 
     if changed:
         with open(path, 'w', encoding='utf-8') as f:
@@ -267,6 +259,53 @@ def patch_djl_initial_state(path):
     with open(path, 'w', encoding='utf-8') as f:
         f.writelines(lines)
     return 1
+
+
+def patch_djl_step_source(path):
+    """The single place that selects the APP_DIRECTORY step.
+
+    djl.a(Lgaq;) (SetupViewModel's state builder) contains:
+
+        iget-boolean p0, p0, Ldjl;->n:Z
+        if-nez p0, :cond_5            # setup_completed == false
+        new-instance p0, Ldjd;
+        sget-object v0, Ldjj;->c      # <-- APP_DIRECTORY step
+        invoke-direct {p0, v0}, Ldjd;-><init>(Ldjj;)V
+        goto :goto_2
+      :cond_5
+        ... completed path ...
+
+    `n` is final, so the earlier attempt to write it in the constructor was wrong.
+    Here we neutralise the branch: always take the completed path regardless of n.
+    """
+    with open(path, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    if not any(re.match(r'^\.class\b[^\n]*\bLdjl;\s*$', l) for l in lines):
+        return 0
+    changed = 0
+    for i, l in enumerate(lines):
+        if l.strip() != 'iget-boolean p0, p0, Ldjl;->n:Z':
+            continue
+        # the branch must be the immediately following instruction
+        j = i + 1
+        while j < len(lines) and (not lines[j].strip() or lines[j].strip().startswith('.line')):
+            j += 1
+        if j >= len(lines):
+            continue
+        m = re.match(r'^(\s*)if-nez\s+p0,\s*(:\w+)\s*$', lines[j].rstrip('\n'))
+        if not m:
+            continue
+        indent, label = m.groups()
+        # only patch when the fall-through really builds APP_DIRECTORY
+        window = ''.join(lines[j:j + 12])
+        if 'Ldjj;->c:' not in window:
+            continue
+        lines[j] = '%sgoto %s\n' % (indent, label)
+        changed += 1
+    if changed:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.writelines(lines)
+    return changed
 
 
 def patch_workspace_h(path):
@@ -381,7 +420,7 @@ def patch_observer(path):
 
 def main():
     root = sys.argv[1]
-    kp = ob = st = ni = sc = ss = wh = ds = 0
+    kp = ob = st = ni = sc = ss = wh = ds = st2 = 0
     for dirpath, _, names in os.walk(root):
         for n in names:
             if not n.endswith('.smali'):
@@ -390,10 +429,9 @@ def main():
             kp += patch_key_path(p)
             ob += patch_observer(p)
             st += patch_start_terminal(p)
-            sc += patch_setup_completed(p)
             ss += patch_setup_step(p)
             wh += patch_workspace_h(p)
-            ds += patch_djl_initial_state(p)
+            st2 += patch_djl_step_source(p)
     print('key path -> %s : %d site(s)' % (KEYDIR, kp))
     print('registerContentObserver nop-ed   : %d site(s)' % ob)
     print('Terminal-app startActivity nop-ed: %d site(s)' % st)
@@ -401,7 +439,7 @@ def main():
     print('onboarding skipped (setup_completed): %d site(s)' % sc)
     print('setup step2 -> auto confirm        : %d site(s)' % ss)
     print('workspace h() -> always true       : %d site(s)' % wh)
-    print('SetupViewModel initial state -> done: %d site(s)' % ds)
+    print('APP_DIRECTORY branch neutralised  : %d site(s)' % st2)
     if not kp:
         print('WARNING: SshKeyUtil getFilesDir not found')
     if not ob:
