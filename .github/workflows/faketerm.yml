@@ -21,6 +21,13 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android"
               package="com.android.virtualization.terminal">
               <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="33"/>
+
+              <!-- signature-level permission: any app signed with the same key
+                   (including our patched Antigravity) is granted it automatically -->
+              <permission
+                  android:name="com.android.virtualization.terminal.permission.MANAGE_TERMINAL"
+                  android:protectionLevel="signature"/>
+
               <application android:label="Terminal">
                   <activity android:name=".FakeStartActivity" android:exported="true"
                             android:theme="@android:style/Theme.NoDisplay">
