@@ -328,6 +328,30 @@ def patch_djl_step_source(path):
             continue
         lines[j] = '%sgoto %s\n' % (indent, label)
         changed += 1
+
+    # Same trick for the START_SERVICE step selected in djl.g():
+    #   if-eqz p0, :cond_0   (n == false)
+    #   sget-object p0, Ldje;->a      # done
+    #   goto :goto_0
+    #  :cond_0
+    #   Ldjd(Ldjj;->d)                # "Starting Android Terminal App"
+    for i, l in enumerate(lines):
+        if l.strip() != 'iget-boolean p0, p0, Ldjl;->n:Z':
+            continue
+        j = i + 1
+        while j < len(lines) and (not lines[j].strip() or lines[j].strip().startswith('.line')):
+            j += 1
+        if j >= len(lines):
+            continue
+        m = re.match(r'^(\s*)if-eqz\s+p0,\s*(:\w+)\s*$', lines[j].rstrip('\n'))
+        if not m:
+            continue
+        indent, label = m.groups()
+        window = ''.join(lines[j:j + 12])
+        if 'Ldjj;->d:' not in window:
+            continue
+        lines[j] = '%sgoto %s\n' % (indent, label)
+        changed += 1
     if changed:
         with open(path, 'w', encoding='utf-8') as f:
             f.writelines(lines)
