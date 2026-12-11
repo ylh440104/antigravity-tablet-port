@@ -97,6 +97,14 @@ RULES = [
      '(Landroid/view/accessibility/AccessibilityNodeInfo$ExtraRenderingInfo;)V', 'void'),
 ]
 
+# Entire framework namespaces that are absent from this ROM: every invocation into
+# them is neutralised according to the callee's return type.
+PREFIX_RULES = [
+    'android/system/virtualmachine/',
+    'android/system/virtualmachine/',   # manager / config / custom-image
+    'com/android/virtualization/terminal/',
+]
+
 INVOKE = re.compile(r'^(\s*)invoke-(virtual|virtual/range|interface|interface/range|static|static/range|direct|direct/range)\s+\{([^}]*)\},\s+L([\w/$]+);->([\w$<>]+)\((.*?)\)(\S+)\s*$')
 FGET = re.compile(r'^(\s*)(sget|iget)(-\w+)?\s+([vp]\d+),\s+L([\w/$]+);->([\w$]+):(\S+)\s*$')
 
@@ -111,6 +119,21 @@ FIELD_RULES = {
     ('android/view/accessibility/AccessibilityNodeInfo$AccessibilityAction',
      'ACTION_SET_EXTENDED_SELECTION'),
 }
+
+
+def type_default_strategy(ret):
+    """pick a neutralisation strategy from a dalvik return descriptor"""
+    if ret == 'V':
+        return 'void'
+    if ret in ('J', 'D'):
+        return 'constwide'
+    if ret in ('F',):
+        return 'constfloat'
+    if ret in ('I', 'S', 'B', 'C', 'Z'):
+        return 'const'
+    if ret.startswith('L') or ret.startswith('['):
+        return 'const'          # null
+    return 'const'
 
 
 def patch_field_get(line, stats):
@@ -164,6 +187,13 @@ def patch_file(path, rules, stats):
             indent, op, regs_s, cls, name, params, ret = m.groups()
             key = (cls, name, '(' + params + ')' + ret)
             strategy = rules.get(key) or rules.get(('*', name, '(' + params + ')' + ret))
+            if strategy is None:
+                full = 'L' + cls + ';'
+                for pref in PREFIX_RULES:
+                    if pref in full:
+                        strategy = type_default_strategy(ret)
+                        stats[('prefix', cls)] = stats.get(('prefix', cls), 0) + 1
+                        break
             if strategy:
                 regs = regs_of(regs_s)
                 res_line = None
@@ -201,6 +231,8 @@ def patch_file(path, rules, stats):
                 elif strategy == 'constfloat':
                     out.append('%sconst/4 %s, 0x0\n' % (indent, res))
                     out.append('%sint-to-float %s, %s\n' % (indent, res, res))
+                elif strategy == 'constwide':
+                    out.append('%sconst-wide/16 %s, 0x0\n' % (indent, res))
                 else:  # const / null
                     out.append('%sconst/4 %s, 0x0\n' % (indent, res))
                 stats[key] = stats.get(key, 0) + 1
