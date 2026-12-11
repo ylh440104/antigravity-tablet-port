@@ -1,0 +1,61 @@
+name: finddml
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: fetch + decode
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk > /dev/null
+
+      - name: find Ldml implementations
+        run: |
+          cd work
+          : > dml.txt
+          echo '=== implements Ldml ===' >> dml.txt
+          grep -rln --include='*.smali' -E '^\.implements Ldml;' dec >> dml.txt || true
+          echo >> dml.txt
+          echo '=== also subclasses / mixed ===' >> dml.txt
+          grep -rn --include='*.smali' -E '^\.class.*Ldml;|Ldml;\s*$' dec | head -5 >> dml.txt || true
+          echo >> dml.txt
+          echo '=== who implements h(Uri)Z ===' >> dml.txt
+          grep -rn --include='*.smali' 'h(Landroid/net/Uri;)Z' dec | head -10 >> dml.txt || true
+          cat dml.txt
+
+      - name: dump impls
+        run: |
+          cd work
+          rm -rf dm && mkdir -p dm
+          for f in $(grep -rl --include='*.smali' -E '^\.implements Ldml;' dec); do
+            rel=$(echo "$f" | sed 's|^dec/||' | tr '/' '_')
+            cp "$f" "dm/$rel"
+          done
+          ls -l dm
+          for f in dm/*.smali; do
+            echo "===== $f"
+            grep -E '^\.method' "$f" | head -30
+          done
+
+      - name: publish
+        run: |
+          rm -rf out/dm && mkdir -p out/dm
+          cp -r work/dm/* out/dm/ 2>/dev/null || true
+          cp work/dml.txt out/dml.txt || true
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add out || true
+          git commit -m "finddml" || echo nothing
+          git push || echo push-failed
