@@ -1,4 +1,4 @@
-patched 55 sites in 28 files
+patched 54 sites in 27 files
   android/app/ActivityOptions                   setAllowPassThroughOnTouchOutside(Z)V x1
   android/app/ActivityOptions                   setShareIdentityEnabled(Z)Landroid/app/ActivityOptions; x1
   android/app/ApplicationExitInfo               getAnrInfo()Landroid/app/ApplicationExitInfo$AnrInfo; x1
@@ -20,7 +20,6 @@ patched 55 sites in 28 files
   android/system/virtualmachine/VirtualMachineManager get(Ljava/lang/String;)Landroid/system/virtualmachine/VirtualMachine; x1
   android/system/virtualmachine/VirtualMachineManager getOrCreate(Ljava/lang/String;Landroid/system/virtualmachine/VirtualMachineConfig;)Landroid/system/virtualmachine/VirtualMachine; x1
   android/text/StaticLayout$Builder             setUseBoundsForWidth(Z)Landroid/text/StaticLayout$Builder; x1
-  android/view/MotionEvent                      obtain(JJII[Landroid/view/MotionEvent$PointerProperties;[Landroid/view/MotionEvent$PointerCoords;IIFFIIIIII)Landroid/view/MotionEvent; x1
   android/view/VelocityTracker                  getAxisVelocity(I)F              x1
   android/view/View                             registerCalledFromWrongThreadListener(Landroid/view/View$CalledFromWrongThreadListener;)V x1
   android/view/View                             setFrameContentVelocity(F)V      x2
