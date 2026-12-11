@@ -1,0 +1,358 @@
+################ 1. enum Ldjj values ################
+    const-string v1, "NOTIFICATIONS"
+    const/4 v2, 0x0
+    sput-object v0, Ldjj;->a:Ldjj;
+    const-string v2, "TERMINAL"
+    const/4 v3, 0x1
+    sput-object v1, Ldjj;->b:Ldjj;
+    const-string v3, "APP_DIRECTORY"
+    const/4 v4, 0x2
+    sput-object v2, Ldjj;->c:Ldjj;
+    const-string v4, "START_SERVICE"
+    const/4 v5, 0x3
+    sput-object v3, Ldjj;->d:Ldjj;
+    sput-object v0, Ldjj;->f:[Ldjj;
+    sput-object v0, Ldjj;->e:Lgbj;
+
+################ 2. every Ldjj.ordinal() dispatch site, with context ################
+===== FILE full/smali_classes2/dis.smali =====
+----- around line 160 -----
+    .line 34
+    .line 35
+    iget-object v1, p0, Ldis;->c:Ljava/lang/Object;
+
+    .line 36
+    .line 37
+    invoke-virtual {v0}, Ldjj;->ordinal()I
+
+    .line 38
+    .line 39
+    .line 40
+    move-result v0
+
+    .line 41
+    if-eqz v0, :cond_5
+
+    .line 42
+    .line 43
+    const/4 v2, 0x1
+
+    .line 44
+    if-eq v0, v2, :cond_4
+
+    .line 45
+    .line 46
+    const/4 v3, 0x2
+
+    .line 47
+    if-eq v0, v3, :cond_2
+
+    .line 48
+    .line 49
+    const/4 p0, 0x3
+
+    .line 50
+    if-ne v0, p0, :cond_1
+
+    .line 51
+    .line 52
+    check-cast v1, Ldjl;
+
+    .line 53
+    .line 54
+    iget-object p0, v1, Ldjl;->b:Landroid/content/Context;
+
+    .line 55
+    .line 56
+    const-string v0, "antigravity_setup_prefs"
+
+    .line 57
+    .line 58
+    const/4 v3, 0x0
+
+    .line 59
+    invoke-virtual {p0, v0, v3}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    .line 60
+    .line 61
+    .line 62
+    move-result-object p0
+
+    .line 63
+    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    .line 64
+    .line 65
+    .line 66
+    invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    .line 67
+    .line 68
+    .line 69
+    move-result-object p0
+
+    .line 70
+    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+
+===== FILE full/smali_classes2/djb.smali =====
+----- around line 4818 -----
+    .line 239
+    .line 240
+    sget-object v0, Ldjj;->a:Ldjj;
+
+    .line 241
+    .line 242
+    invoke-virtual/range {p0 .. p0}, Ldjj;->ordinal()I
+
+    .line 243
+    .line 244
+    .line 245
+    move-result v0
+
+    .line 246
+    const/4 v4, 0x3
+
+    .line 247
+    const/4 v6, 0x1
+
+    .line 248
+    if-eqz v0, :cond_c
+
+    .line 249
+    .line 250
+    if-eq v0, v6, :cond_b
+
+    .line 251
+    .line 252
+    const/4 v8, 0x2
+
+    .line 253
+    if-eq v0, v8, :cond_a
+
+    .line 254
+    .line 255
+    if-ne v0, v4, :cond_9
+
+    .line 256
+    .line 257
+    const v0, 0x7f110170
+
+    .line 258
+    .line 259
+    .line 260
+    goto :goto_7
+
+    .line 261
+    :cond_9
+    new-instance v0, Lfyl;
+
+    .line 262
+    .line 263
+    invoke-direct {v0}, Lfyl;-><init>()V
+
+    .line 264
+    .line 265
+    .line 266
+    throw v0
+
+    .line 267
+    :cond_a
+    const v0, 0x7f11016b
+
+    .line 268
+    .line 269
+    .line 270
+    goto :goto_7
+
+    .line 271
+    :cond_b
+    const v0, 0x7f110172
+
+    .line 272
+    .line 273
+    .line 274
+    goto :goto_7
+
+
+----- around line 5096 -----
+    .line 372
+    invoke-static {v7, v6}, Lcgt;->A(Lbca;Laqg;)V
+
+    .line 373
+    .line 374
+    .line 375
+    invoke-virtual/range {p0 .. p0}, Ldjj;->ordinal()I
+
+    .line 376
+    .line 377
+    .line 378
+    move-result v7
+
+    .line 379
+    if-eqz v7, :cond_11
+
+    .line 380
+    .line 381
+    if-eq v7, v4, :cond_10
+
+    .line 382
+    .line 383
+    const/4 v8, 0x2
+
+    .line 384
+    if-eq v7, v8, :cond_f
+
+    .line 385
+    .line 386
+    const/4 v8, 0x3
+
+    .line 387
+    if-ne v7, v8, :cond_e
+
+    .line 388
+    .line 389
+    const v7, 0x7f11016f
+
+    .line 390
+    .line 391
+    .line 392
+    goto :goto_9
+
+    .line 393
+    :cond_e
+    new-instance v0, Lfyl;
+
+    .line 394
+    .line 395
+    invoke-direct {v0}, Lfyl;-><init>()V
+
+    .line 396
+    .line 397
+    .line 398
+    throw v0
+
+    .line 399
+    :cond_f
+    const v7, 0x7f11016a
+
+    .line 400
+    .line 401
+    .line 402
+    goto :goto_9
+
+    .line 403
+    :cond_10
+    const v7, 0x7f110171
+
+    .line 404
+    .line 405
+    .line 406
+    goto :goto_9
+
+    .line 407
+    :cond_11
+    const v7, 0x7f11016d
+
+
+################ 3. who references APP_DIRECTORY (Ldjj;->c) ################
+full/smali_classes2/djj.smali:81:    sput-object v2, Ldjj;->c:Ldjj;
+full/smali_classes2/djl.smali:616:    sget-object v0, Ldjj;->c:Ldjj;
+
+################ 4. who references the setup_step strings ################
+--- 0x7f11016a ---
+full/smali_classes2/djb.smali:5148:    const v7, 0x7f11016a
+--- 0x7f11016b ---
+full/smali_classes2/djb.smali:4873:    const v0, 0x7f11016b
+--- 0x7f110176 ---
+--- 0x7f110177 ---
+full/smali_classes2/dge.smali:1284:    const v2, 0x7f110177
+--- 0x7f110186 ---
+full/smali_classes2/dgh.smali:63:    const v5, 0x7f110186
+--- 0x7f110187 ---
+full/smali_classes2/dgh.smali:2661:    const v0, 0x7f110187
+
+################ 5. djl public API surface ################
+7:.field public static final a:Lffq;
+11:.field public final b:Landroid/content/Context;
+13:.field public final c:Lggr;
+15:.field public final d:Ldli;
+17:.field public final e:Ldml;
+19:.field public final f:Lgmj;
+21:.field public final g:Lase;
+23:.field public final i:Lase;
+25:.field public final j:Lase;
+27:.field public final k:Lase;
+29:.field public l:Landroid/net/Uri;
+31:.field public final m:Lgml;
+33:.field private final n:Z
+37:.method static constructor <clinit>()V
+60:.method public constructor <init>(Landroid/content/Context;Lggr;Ldli;Ldml;)V
+313:.method public final a(Lgaq;)Ljava/lang/Object;
+663:.method public final b()V
+705:.method public final d()V
+734:.method public final e()V
+946:.method public final g(Lgcw;)V
+
+################ 6. dis/djb class headers ################
+.class public final synthetic Ldis;
+.super Ljava/lang/Object;
+.source "PG"
+
+# interfaces
+.implements Lgch;
+
+
+# instance fields
+.field private final synthetic $cid:I
+
+.field public final synthetic a:Ljava/lang/Object;
+
+.field public final synthetic b:Ljava/lang/Object;
+
+.field public final synthetic c:Ljava/lang/Object;
+
+.field public final synthetic d:Ljava/lang/Object;
+
+.field public final synthetic e:Ljava/lang/Object;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lcdr;Lgch;Lcdp;Lccg;Lcbw;I)V
+    .locals 0
+
+    .line 1
+    iput p6, p0, Ldis;->$cid:I
+
+    .line 2
+--- djb ---
+.class public final Ldjb;
+.super Ljava/lang/Object;
+.source "PG"
+
+
+# static fields
+.field public static final a:F
+
+.field public static final b:F
+
+.field public static final c:J
+
+.field private static final d:J
+
+.field private static final e:J
+
+.field private static final f:J
+
+.field private static final g:J
+
+.field private static final h:J
+
+.field private static final i:J
+
+.field private static final j:J
+
+.field private static final k:F
+
+.field private static final l:F
+
