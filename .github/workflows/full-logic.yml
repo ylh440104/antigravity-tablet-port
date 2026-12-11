@@ -1,0 +1,87 @@
+name: full-logic
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: fetch source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+
+      - name: full decode (with resources)
+        run: |
+          cd work
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          java -jar apktool.jar d -f -o full src/com.google.android.apps.antigravity.apk > /dev/null 2>&1 || true
+          echo 'smali count:'; find full -name '*.smali' | wc -l
+          echo 'strings.xml:'; ls full/res/values/ | head
+
+      - name: dump the setup state machine with context
+        run: |
+          cd work
+          OUT=logic.txt
+          : > $OUT
+
+          echo '################ 1. enum Ldjj values ################' >> $OUT
+          sed -n '/\.method static constructor/,/\.end method/p' full/smali_classes2/djj.smali 2>/dev/null \
+            | grep -E 'const-string|const/4|sput-object' >> $OUT || true
+
+          echo >> $OUT
+          echo '################ 2. every Ldjj.ordinal() dispatch site, with context ################' >> $OUT
+          for f in $(grep -rl --include='*.smali' 'Ldjj;->ordinal()' full 2>/dev/null); do
+            echo "===== FILE $f =====" >> $OUT
+            for ln in $(grep -n 'Ldjj;->ordinal()' "$f" | cut -d: -f1); do
+              s=$((ln-6)); [ $s -lt 1 ] && s=1
+              e=$((ln+70))
+              echo "----- around line $ln -----" >> $OUT
+              sed -n "${s},${e}p" "$f" >> $OUT
+              echo >> $OUT
+            done
+          done
+
+          echo >> $OUT
+          echo '################ 3. who references APP_DIRECTORY (Ldjj;->c) ################' >> $OUT
+          grep -rn --include='*.smali' 'Ldjj;->c:' full 2>/dev/null >> $OUT || true
+
+          echo >> $OUT
+          echo '################ 4. who references the setup_step strings ################' >> $OUT
+          for id in 0x7f11016a 0x7f11016b 0x7f110176 0x7f110177 0x7f110186 0x7f110187; do
+            echo "--- $id ---" >> $OUT
+            grep -rn --include='*.smali' "$id" full 2>/dev/null | head -10 >> $OUT || true
+          done
+
+          echo >> $OUT
+          echo '################ 5. djl public API surface ################' >> $OUT
+          grep -nE '^\.method|^\.field' full/smali_classes2/djl.smali >> $OUT 2>/dev/null || true
+
+          echo >> $OUT
+          echo '################ 6. dis/djb class headers ################' >> $OUT
+          head -30 full/smali_classes2/dis.smali >> $OUT 2>/dev/null || true
+          echo '--- djb ---' >> $OUT
+          head -30 full/smali_classes2/djb.smali >> $OUT 2>/dev/null || true
+
+          wc -l $OUT
+
+      - name: publish
+        run: |
+          mkdir -p out
+          cp work/logic.txt out/logic.txt
+          du -h out/logic.txt
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add out/logic.txt
+          git commit -m "full logic dump: setup state machine" || echo nothing
+          git push || echo push-failed
