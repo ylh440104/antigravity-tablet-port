@@ -1,0 +1,54 @@
+name: dump-bkg
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch + decode
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk >/dev/null
+      - name: who consumes the setup state flow
+        run: |
+          cd work
+          : > bkg.txt
+          echo '=== readers of djl.m (state flow) ===' >> bkg.txt
+          grep -rn --include='*.smali' 'Ldjl;->m:Lgml;' dec >> bkg.txt || true
+          echo >> bkg.txt
+          echo '=== how each one is compared (Ldjc = completed) ===' >> bkg.txt
+          for f in $(grep -rl --include='*.smali' 'Ldjl;->m:Lgml;' dec); do
+            echo "########## $f ##########" >> bkg.txt
+            for ln in $(grep -n 'Ldjl;->m:Lgml;' "$f" | cut -d: -f1); do
+              s=$((ln-25)); [ $s -lt 1 ] && s=1
+              e=$((ln+45))
+              echo "----- around $ln -----" >> bkg.txt
+              sed -n "${s},${e}p" "$f" >> bkg.txt
+              echo >> bkg.txt
+            done
+          done
+          echo >> bkg.txt
+          echo '=== references to the completed state instances ===' >> bkg.txt
+          grep -rn --include='*.smali' 'Ldjc;->a:Ldjc;' dec >> bkg.txt || true
+          echo >> bkg.txt
+          echo '=== references to wizard instances ===' >> bkg.txt
+          grep -rn --include='*.smali' 'Ldjg;->a:Ldjg;\|Ldjf;->a:Ldjf;\|Ldje;->a:Ldje;' dec >> bkg.txt || true
+          wc -l bkg.txt
+      - name: publish
+        run: |
+          cp work/bkg.txt out/bkg.txt
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add out/bkg.txt
+          git commit -m "dump setup state flow consumers" || echo nothing
+          git push || echo push-failed
