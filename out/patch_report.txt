@@ -1,0 +1,52 @@
+patched 53 sites in 26 files
+  android/app/ActivityOptions                   setAllowPassThroughOnTouchOutside(Z)V x1
+  android/app/ActivityOptions                   setShareIdentityEnabled(Z)Landroid/app/ActivityOptions; x1
+  android/app/ApplicationExitInfo               getAnrInfo()Landroid/app/ApplicationExitInfo$AnrInfo; x1
+  android/app/Notification$Action$Builder       setEmphasisHint(I)Landroid/app/Notification$Action$Builder; x1
+  android/app/Notification$Action$Builder       setStyleHint(I)Landroid/app/Notification$Action$Builder; x1
+  android/app/Notification$Builder              setShortCriticalText(Ljava/lang/String;)Landroid/app/Notification$Builder; x1
+  android/app/PictureInPictureUiState           isTransitioningToPip()Z          x1
+  android/app/job/JobInfo$Builder               setTraceTag(Ljava/lang/String;)Landroid/app/job/JobInfo$Builder; x1
+  android/app/job/JobScheduler                  forNamespace(Ljava/lang/String;)Landroid/app/job/JobScheduler; x1
+  android/system/virtualmachine/VirtualMachine  connectVsock(J)Landroid/os/ParcelFileDescriptor; x3
+  android/system/virtualmachine/VirtualMachine  getConsoleOutput()Ljava/io/InputStream; x1
+  android/system/virtualmachine/VirtualMachine  getLogOutput()Ljava/io/InputStream; x1
+  android/system/virtualmachine/VirtualMachine  getStatus()I                     x1
+  android/system/virtualmachine/VirtualMachine  run()V                           x1
+  android/system/virtualmachine/VirtualMachine  setCallback(Ljava/util/concurrent/Executor;Landroid/system/virtualmachine/VirtualMachineCallback;)V x1
+  android/system/virtualmachine/VirtualMachine  stop()V                          x2
+  android/system/virtualmachine/VirtualMachineManager delete(Ljava/lang/String;)V      x1
+  android/system/virtualmachine/VirtualMachineManager get(Ljava/lang/String;)Landroid/system/virtualmachine/VirtualMachine; x1
+  android/system/virtualmachine/VirtualMachineManager getOrCreate(Ljava/lang/String;Landroid/system/virtualmachine/VirtualMachineConfig;)Landroid/system/virtualmachine/VirtualMachine; x1
+  android/text/StaticLayout$Builder             setUseBoundsForWidth(Z)Landroid/text/StaticLayout$Builder; x1
+  android/view/MotionEvent                      obtain(JJII[Landroid/view/MotionEvent$PointerProperties;[Landroid/view/MotionEvent$PointerCoords;IIFFIIIIII)Landroid/view/MotionEvent; x1
+  android/view/VelocityTracker                  getAxisVelocity(I)F              x1
+  android/view/View                             registerCalledFromWrongThreadListener(Landroid/view/View$CalledFromWrongThreadListener;)V x1
+  android/view/View                             setFrameContentVelocity(F)V      x2
+  android/view/View                             setRequestedFrameRate(F)V        x1
+  android/view/ViewTreeObserver                 dispatchOnScrollChanged()V       x1
+  android/view/WindowInsets$Type                systemOverlays()I                x1
+  android/view/accessibility/AccessibilityEvent getTextChangeTypes()I            x1
+  android/view/accessibility/AccessibilityEvent setAccessibilityDataSensitive(Z)V x1
+  android/view/accessibility/AccessibilityEvent setTextChangeTypes(I)V           x1
+  android/view/accessibility/AccessibilityManager isRequestFromAccessibilityTool()Z x1
+  android/view/accessibility/AccessibilityNodeInfo getBoundsInWindow(Landroid/graphics/Rect;)V x1
+  android/view/accessibility/AccessibilityNodeInfo getChecked()I                    x1
+  android/view/accessibility/AccessibilityNodeInfo getContainerTitle()Ljava/lang/CharSequence; x1
+  android/view/accessibility/AccessibilityNodeInfo getExpandedState()I              x1
+  android/view/accessibility/AccessibilityNodeInfo getSupplementalDescription()Ljava/lang/CharSequence; x1
+  android/view/accessibility/AccessibilityNodeInfo isAccessibilityDataSensitive()Z  x1
+  android/view/accessibility/AccessibilityNodeInfo isFieldRequired()Z               x1
+  android/view/accessibility/AccessibilityNodeInfo setAccessibilityDataSensitive(Z)V x1
+  android/view/accessibility/AccessibilityNodeInfo setExtraRenderingInfo(Landroid/view/accessibility/AccessibilityNodeInfo$ExtraRenderingInfo;)V x1
+  android/widget/TextView                       setLineHeight(IF)V               x1
+  android/graphics/ColorSpace$Named             FIELD BT2020_HLG                   x1
+  android/graphics/ColorSpace$Named             FIELD BT2020_PQ                    x1
+  android/graphics/ColorSpace$Named             FIELD OK_LAB                       x1
+  android/os/Build$VERSION                      FIELD SDK_INT_FULL                 x3
+  android/view/accessibility/AccessibilityNodeInfo$AccessibilityAction FIELD ACTION_SCROLL_IN_DIRECTION   x1
+  android/view/accessibility/AccessibilityNodeInfo$AccessibilityAction FIELD ACTION_SET_EXTENDED_SELECTION x1
+key path -> /sdcard/agy : 2 site(s)
+registerContentObserver nop-ed   : 5 site(s)
+Terminal-app startActivity nop-ed: 1 site(s)
+Terminal Intent builders -> null  : 2 method(s)
