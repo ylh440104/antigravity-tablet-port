@@ -1,0 +1,70 @@
+=== directory/workspace/action strings ===
+full/res/values/strings.xml:122:    <string name="not_selected">Not selected</string>
+full/res/values/strings.xml:138:    <string name="selected">Selected</string>
+full/res/values/strings.xml:141:    <string name="setup_step_app_directory_desc">Select a dedicated folder on your device to store project metadata, agent configurations, and runtime logs.</string>
+full/res/values/strings.xml:142:    <string name="setup_step_app_directory_title">Create an app directory</string>
+full/res/values/strings.xml:146:    <string name="setup_step_start_service_desc">Start the language server and background services to finish setup and open your workspace.</string>
+full/res/values/strings.xml:153:    <string name="starting_language_server_desc">Initializing the workspace, runtime resources and backend services.</string>
+full/res/values/strings.xml:176:    <string name="vm_setup_confirm_button">Confirm</string>
+full/res/values/strings.xml:177:    <string name="vm_setup_select_folder_button">Select folder</string>
+full/res/values/strings.xml:179:    <string name="vm_setup_unsupported_storage_message">The selected folder is on an unsupported third-party storage provider. Antigravity and Terminal require a local directory on your device internal storage or physical SD card. Please choose another folder.</string>
+full/res/values/strings.xml:180:    <string name="vm_setup_unsupported_storage_select_again">Select Again</string>
+full/res/values/strings.xml:182:    <string name="vm_setup_workspace_desc">Select a dedicated folder on your device to store project metadata, agent configurations, and runtime logs. The folder will be shared with Terminal App.</string>
+full/res/values/strings.xml:184:    <string name="vm_setup_workspace_hidden_folder_hint">Config files will be stored in a hidden folder \"%1$s\" to keep your directory organized</string>
+full/res/values/strings.xml:186:    <string name="vm_setup_workspace_title">App directory</string>
+full/res/values/strings.xml:187:    <string name="vm_setup_workspace_unmounted_desc">The app config directory \"%1$s\" has been selected, but it is currently not shared with the Terminal App. Please confirm to share access and continue.</string>
+
+=== resource IDs ===
+full/res/values/strings.xml:141:    <string name="setup_step_app_directory_desc">Select a dedicated folder on your device to store project metadata, agent configurations, and runtime logs.</string>
+full/res/values/strings.xml:142:    <string name="setup_step_app_directory_title">Create an app directory</string>
+full/res/values/strings.xml:143:    <string name="setup_step_completed_content_description">Completed</string>
+full/res/values/strings.xml:144:    <string name="setup_step_notifications_desc">Receive progress alerts and task completion notifications while AI coding agents run in the background</string>
+full/res/values/strings.xml:145:    <string name="setup_step_notifications_title">Notifications (Optional)</string>
+full/res/values/strings.xml:146:    <string name="setup_step_start_service_desc">Start the language server and background services to finish setup and open your workspace.</string>
+full/res/values/strings.xml:147:    <string name="setup_step_start_service_title">Start Antigravity Service</string>
+full/res/values/strings.xml:148:    <string name="setup_step_terminal_desc">Antigravity requires Terminal to run the Linux development environment. Start Terminal and authorize in the following step.</string>
+full/res/values/strings.xml:149:    <string name="setup_step_terminal_title">Setup Android Terminal</string>
+full/res/values/public.xml:3365:    <public type="string" name="setup_step_app_directory_desc" id="0x7f11016a" />
+full/res/values/public.xml:3366:    <public type="string" name="setup_step_app_directory_title" id="0x7f11016b" />
+full/res/values/public.xml:3367:    <public type="string" name="setup_step_completed_content_description" id="0x7f11016c" />
+full/res/values/public.xml:3368:    <public type="string" name="setup_step_notifications_desc" id="0x7f11016d" />
+full/res/values/public.xml:3369:    <public type="string" name="setup_step_notifications_title" id="0x7f11016e" />
+full/res/values/public.xml:3370:    <public type="string" name="setup_step_start_service_desc" id="0x7f11016f" />
+full/res/values/public.xml:3371:    <public type="string" name="setup_step_start_service_title" id="0x7f110170" />
+full/res/values/public.xml:3372:    <public type="string" name="setup_step_terminal_desc" id="0x7f110171" />
+full/res/values/public.xml:3373:    <public type="string" name="setup_step_terminal_title" id="0x7f110172" />
+
+=== djl state and caller readers ===
+dec/smali_classes2/djd.smali:86:    invoke-virtual {p0}, Ldjj;->hashCode()I
+dec/smali_classes2/djj.smali:41:    sput-object v0, Ldjj;->a:Ldjj;
+dec/smali_classes2/djj.smali:61:    sput-object v1, Ldjj;->b:Ldjj;
+dec/smali_classes2/djj.smali:81:    sput-object v2, Ldjj;->c:Ldjj;
+dec/smali_classes2/djj.smali:101:    sput-object v3, Ldjj;->d:Ldjj;
+dec/smali_classes2/djj.smali:113:    sput-object v0, Ldjj;->f:[Ldjj;
+dec/smali_classes2/djj.smali:125:    sput-object v0, Ldjj;->e:Lgbj;
+dec/smali_classes2/djj.smali:136:    sget-object v0, Ldjj;->f:[Ldjj;
+dec/smali_classes2/dis.smali:160:    invoke-virtual {v0}, Ldjj;->ordinal()I
+dec/smali_classes2/dis.smali:248:    iget-object p0, v1, Ldjl;->m:Lgml;
+dec/smali_classes2/dis.smali:282:    iget-object v0, v1, Ldjl;->m:Lgml;
+dec/smali_classes2/diw.smali:647:    sget-object v1, Ldjj;->e:Lgbj;
+dec/smali_classes2/diw.smali:794:    invoke-virtual {v2, v1}, Ldjj;->compareTo(Ljava/lang/Enum;)I
+dec/smali_classes2/djl.smali:122:    iput-boolean p1, p0, Ldjl;->n:Z
+dec/smali_classes2/djl.smali:151:    iput-object p2, p0, Ldjl;->m:Lgml;
+dec/smali_classes2/djl.smali:600:    iget-object p1, p0, Ldjl;->m:Lgml;
+dec/smali_classes2/djl.smali:604:    iget-boolean p0, p0, Ldjl;->n:Z
+dec/smali_classes2/djl.smali:616:    sget-object v0, Ldjj;->c:Ldjj;
+dec/smali_classes2/djl.smali:713:    sget-object v1, Ldjj;->b:Ldjj;
+dec/smali_classes2/djl.smali:722:    iget-object p0, p0, Ldjl;->m:Lgml;
+dec/smali_classes2/djl.smali:830:    iget-object v0, p0, Ldjl;->m:Lgml;
+dec/smali_classes2/djl.smali:834:    iget-boolean p0, p0, Ldjl;->n:Z
+dec/smali_classes2/djl.smali:854:    sget-object v1, Ldjj;->d:Ldjj;
+dec/smali_classes2/djb.smali:4814:    sget-object v0, Ldjj;->a:Ldjj;
+dec/smali_classes2/djb.smali:4818:    invoke-virtual/range {p0 .. p0}, Ldjj;->ordinal()I
+dec/smali_classes2/djb.smali:5096:    invoke-virtual/range {p0 .. p0}, Ldjj;->ordinal()I
+dec/smali/brw.smali:140:    iget-object v0, v0, Ldjl;->m:Lgml;
+dec/smali/brw.smali:148:    sget-object v2, Ldjj;->a:Ldjj;
+dec/smali/bkg.smali:1329:    iget-object v8, v8, Ldjl;->m:Lgml;
+dec/smali/bkg.smali:1474:    iget-object p1, p1, Ldjl;->m:Lgml;
+dec/smali/bkg.smali:1575:    iget-object p0, p0, Ldjl;->m:Lgml;
+
+=== enum/state names ===
