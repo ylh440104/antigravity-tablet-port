@@ -1,0 +1,43 @@
+name: dumpdgj
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: fetch + decode (no res, fast)
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk > /dev/null
+
+      - name: dump dgj and whoever starts it
+        run: |
+          cd work
+          {
+            echo '########## dgj ##########'
+            cat dec/smali_classes2/dgj.smali 2>/dev/null || echo MISSING
+            echo
+            echo '########## who references dgj ##########'
+            grep -rn --include='*.smali' 'Ldgj;' dec 2>/dev/null | head -20
+          } > dgj.txt
+          wc -l dgj.txt
+
+      - name: publish
+        run: |
+          cp work/dgj.txt out/dgj.txt
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add out || true
+          git commit -m "dumpdgj" || echo nothing
+          git push || echo push-failed
