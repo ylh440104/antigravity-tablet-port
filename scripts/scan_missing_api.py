@@ -49,7 +49,10 @@ def members(cls, seen=None):
                 got.add(cur + s.split(':', 1)[1].strip())
             continue
         if '(' in s and s.endswith(';'):
-            cur = s.split('(')[0].split()[-1]
+            tok = s.split('(')[0].split()[-1]
+            if tok == cls.rsplit('.', 1)[-1]:
+                tok = '<init>'
+            cur = tok
         elif '(' not in s:
             cur = None
     for s in sup:
@@ -77,6 +80,8 @@ def main():
                     if not m:
                         continue
                     cls, name, params, ret = m.groups()
+                    if cls[1:].startswith(('androidx/', 'android/support/')):
+                        continue  # app-shaded libraries, shipped inside the apk
                     refs[cls[1:]][name + '(' + params + ')' + ret].add(p)
     print('scanned %d smali files, %d framework classes referenced' % (n_files, len(refs)))
 
