@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Minimal, single-purpose patch: make the app's OWN ssh key readable.
+"""Three minimal patches, nothing else touched.
 
-The app generates its own RSA key pair (utils/SshKeyUtil == Ldld) into the
-app-private files dir, where adb/shell cannot read it. We only redirect that
-path to /sdcard/agy so the key can be authorised in the Linux side.
+Checklist order reported by the user:
+    step 1 NOTIFICATIONS
+    step 2 TERMINAL
+    step 3 APP_DIRECTORY   <-- stuck here
+    step 4 START_SERVICE
 
-Deliberately NOT included here any more:
-  * ContentObserver nop  -- the fake Terminal app now provides
-    com.android.virtualization.terminal.provider, so the observer registers fine
-  * setup/onboarding state forcing -- the app follows its real flow
-  * startActivity nop -- the fake Terminal app handles android-terminal://start
+1. SshKeyUtil: store the app's own ssh key under /sdcard/agy so it is readable.
+2. SetupViewModel.<init>: pin this.l (workspace Uri) to /sdcard/agy, so step 3
+   already has a directory instead of an empty picker.
+3. WorkspaceManagerImpl.h(Uri): step 3's "is this directory usable?" check.
+   The real one resolves the Uri to a physical SAF path and takes a persistable
+   permission; a plain file:// dir fails, which is why the step can never finish.
 
-Rationale: all the missing external pieces now exist, so the app should be left
-alone as much as possible.
+The setup state machine itself (Ldjc/Ldje/Ldjj/SharedPreferences) is left alone.
 """
 import os
 import re
@@ -22,6 +24,8 @@ GETFILES = 'Landroid/content/Context;->getFilesDir()Ljava/io/File;'
 FILE_CTOR_OBJ = 'Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V'
 FILE_CTOR_STR = 'Ljava/io/File;-><init>(Ljava/lang/String;Ljava/lang/String;)V'
 KEYDIR = '/sdcard/agy'
+WORKSPACE_URI = 'file:///sdcard/agy'
+WORKSPACE_H = '.method public final h(Landroid/net/Uri;)Z'
 
 
 def patch_key_path(path):
@@ -64,17 +68,85 @@ def patch_key_path(path):
     return n
 
 
+def patch_workspace_uri(path):
+    with open(path, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    if not any(re.match(r'^\.class\b[^\n]*\bLdjl;\s*$', l) for l in lines):
+        return 0
+    if not any('Ldjl;->l:Landroid/net/Uri;' in l for l in lines):
+        return 0
+    ctor = None
+    for i, l in enumerate(lines):
+        if l.startswith('.method public constructor <init>('):
+            ctor = i
+            break
+    if ctor is None:
+        return 0
+    end = ctor
+    while end < len(lines) and lines[end].strip() != '.end method':
+        end += 1
+    ins = end
+    for j in range(end - 1, ctor, -1):
+        if lines[j].strip() == 'return-void':
+            ins = j
+            break
+    block = [
+        '    const-string v0, "%s"\n' % WORKSPACE_URI,
+        '    invoke-static {v0}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;\n',
+        '    move-result-object v0\n',
+        '    iput-object v0, p0, Ldjl;->l:Landroid/net/Uri;\n',
+    ]
+    lines[ins:ins] = block
+    with open(path, 'w', encoding='utf-8') as f:
+        f.writelines(lines)
+    return 1
+
+
+def patch_workspace_h(path):
+    with open(path, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    if not any(l.strip() == WORKSPACE_H for l in lines):
+        return 0
+    if not any(re.match(r'^\.class\b[^\n]*\bLdmm;\s*$', l) for l in lines):
+        return 0
+    out = []
+    i = 0
+    n = 0
+    while i < len(lines):
+        if lines[i].strip() == WORKSPACE_H:
+            j = i
+            while j < len(lines) and lines[j].strip() != '.end method':
+                j += 1
+            out.append(WORKSPACE_H + '\n')
+            out.append('    .locals 1\n\n')
+            out.append('    const/4 v0, 0x1\n\n')
+            out.append('    return v0\n')
+            out.append('.end method\n')
+            i = j + 1
+            n += 1
+            continue
+        out.append(lines[i])
+        i += 1
+    if n:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.writelines(out)
+    return n
+
+
 def main():
     root = sys.argv[1]
-    kp = 0
+    kp = uri = hh = 0
     for dirpath, _, names in os.walk(root):
         for n in names:
             if not n.endswith('.smali'):
                 continue
-            kp += patch_key_path(os.path.join(dirpath, n))
-    print('key path -> %s : %d site(s)' % (KEYDIR, kp))
-    if not kp:
-        print('WARNING: SshKeyUtil getFilesDir not found')
+            p = os.path.join(dirpath, n)
+            kp += patch_key_path(p)
+            uri += patch_workspace_uri(p)
+            hh += patch_workspace_h(p)
+    print('ssh key -> %s          : %d site(s)' % (KEYDIR, kp))
+    print('workspace uri pinned        : %d site(s)' % uri)
+    print('workspace h() -> true       : %d site(s)' % hh)
 
 
 if __name__ == '__main__':
