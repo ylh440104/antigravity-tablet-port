@@ -1,0 +1,43 @@
+name: dump-bootvm
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch + decode
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk >/dev/null
+      - name: dump the boot flow around Failed to boot VM
+        run: |
+          set +e
+          cd work
+          : > boot.txt
+          echo '=== djl.b() full ===' >> boot.txt
+          awk '/^\.method public final b\(\)V/,/^\.end method/' dec/smali_classes2/djl.smali >> boot.txt
+          echo >> boot.txt
+          echo '=== bkg: 1200-1500 (boot coroutine) ===' >> boot.txt
+          sed -n '1200,1500p' dec/smali/bkg.smali >> boot.txt
+          echo >> boot.txt
+          echo '=== every Failed to boot VM / Failed string ===' >> boot.txt
+          grep -rn --include='*.smali' 'Failed to boot VM\|Cannot boot Terminal VM\|Failed to start' dec | head -20 >> boot.txt
+          wc -l boot.txt
+      - name: publish
+        run: |
+          cp work/boot.txt out/boot.txt
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add out/boot.txt
+          git commit -m "dump boot vm flow" || echo nothing
+          git push || echo push-failed
