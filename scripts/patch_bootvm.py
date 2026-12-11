@@ -48,6 +48,10 @@ def patch_file(path):
         text = f.read()
     if TARGET_SIG not in text:
         return 0
+    # must be inside `Ldme;` itself -- other classes share the same method signature
+    m = re.search(r'^\.class\b[^\n]*\bLdme;\s*$', text, re.M)
+    if not m:
+        return 0
     lines = text.split('\n')
     out = []
     i = 0
