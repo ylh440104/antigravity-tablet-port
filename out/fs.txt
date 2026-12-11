@@ -1,0 +1,33 @@
+=== startActivity sites ===
+dec/smali_classes2/el.smali:1413:    invoke-virtual {v0, v2}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+dec/smali_classes2/dbc.smali:667:    invoke-virtual {p0, p1}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+dec/smali_classes2/drs.smali:58:    invoke-virtual {p0, p2, v0}, Landroid/app/Activity;->startActivityForResult(Landroid/content/Intent;I)V
+dec/smali_classes2/dhm.smali:798:    invoke-virtual {p3, p2}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+dec/smali_classes2/com/google/android/apps/antigravity/tool/InstallPackageReceiver.smali:365:    invoke-virtual {p1, p2}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+dec/smali_classes2/com/google/android/apps/antigravity/oauth/OAuthActivity.smali:833:    invoke-virtual {v1, v3, v15}, Landroid/content/Context;->startActivity(Landroid/content/Intent;Landroid/os/Bundle;)V
+dec/smali_classes2/com/google/android/apps/antigravity/oauth/OAuthActivity.smali:906:    invoke-virtual {v1, v0}, Lcom/google/android/apps/antigravity/oauth/OAuthActivity;->startActivity(Landroid/content/Intent;)V
+dec/smali_classes2/dlu.smali:1564:    invoke-virtual {v0, v12}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+dec/smali_classes2/dhi.smali:97:    invoke-virtual {v1, v0}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+dec/smali_classes2/dhi.smali:223:    invoke-virtual {p0, v0}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+dec/smali_classes2/dkl.smali:672:    invoke-virtual {p0, p2}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+dec/smali_classes2/dhu.smali:1213:    invoke-virtual {p2, p1}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+dec/smali_classes2/ess.smali:80:    invoke-virtual {p1, v1}, Lcom/google/android/libraries/social/licenses/LicenseMenuActivity;->startActivity(Landroid/content/Intent;)V
+dec/smali_classes2/dex.smali:184:    invoke-virtual {p0, v0}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+dec/smali/mf.smali:1210:    invoke-virtual {v0, p2, v2, v7}, Landroid/app/Activity;->startActivityForResult(Landroid/content/Intent;ILandroid/os/Bundle;)V
+dec/smali/cnh.smali:3363:    invoke-virtual {p0, v0}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+dec/smali/ld.smali:2633:.method public final startActivityForResult(Landroid/content/Intent;I)V
+dec/smali/ld.smali:2642:    invoke-super {p0, p1, p2}, Lbi;->startActivityForResult(Landroid/content/Intent;I)V
+dec/smali/ld.smali:2650:.method public final startActivityForResult(Landroid/content/Intent;ILandroid/os/Bundle;)V
+dec/smali/ld.smali:2657:    invoke-super {p0, p1, p2, p3}, Lbi;->startActivityForResult(Landroid/content/Intent;ILandroid/os/Bundle;)V
+
+=== callers of dcu.a / dcu.b ===
+
+=== files mentioning android-terminal ===
+dec/smali_classes2/dcu.smali
+
+=== callers of the interface dcr ===
+dec/smali_classes2/dlu.smali:319:    invoke-interface {v0, v8}, Ldcr;->d(Ldig;)Ljava/lang/AutoCloseable;
+dec/smali_classes2/dlu.smali:331:    invoke-interface {v0}, Ldcr;->c()V
+dec/smali_classes2/dme.smali:484:    invoke-interface {p0, p1}, Ldcr;->a(Landroid/net/Uri;)Landroid/content/Intent;
+dec/smali_classes2/dme.smali:3249:    invoke-interface {v2, v0}, Ldcr;->b(Landroid/net/Uri;)Landroid/content/Intent;
+dec/smali_classes2/dds.smali:540:    sget v0, Ldcr;->a:I
