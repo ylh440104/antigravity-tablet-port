@@ -25,6 +25,8 @@ def main():
     ap.add_argument('--manifest', required=True)
     ap.add_argument('--libs', default=None, help='abi split apk (optional)')
     ap.add_argument('--out', required=True)
+    ap.add_argument('--copy-from', default=None, help='apk to borrow extra entries from')
+    ap.add_argument('--copy-names', default='', help='comma separated entry names')
     a = ap.parse_args()
 
     with open(a.manifest, 'rb') as f:
@@ -65,6 +67,18 @@ def main():
             print('native libs merged: %d entries' % added)
 
     print('output: %s (%.1f MB)' % (a.out, os.path.getsize(a.out) / 1048576.0))
+
+    if a.copy_from and a.copy_names:
+        names = [n.strip() for n in a.copy_names.split(',') if n.strip()]
+        with zipfile.ZipFile(a.copy_from) as zsrc, zipfile.ZipFile(a.out, 'a') as zout:
+            have = set(zout.namelist())
+            for n in names:
+                if n in have or n not in zsrc.namelist():
+                    continue
+                zi = zipfile.ZipInfo(n, date_time=(2020, 1, 1, 0, 0, 0))
+                zi.compress_type = zipfile.ZIP_DEFLATED
+                zout.writestr(zi, zsrc.read(n))
+                print('restored extra entry: %s' % n)
 
 
 if __name__ == '__main__':
