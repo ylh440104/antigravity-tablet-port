@@ -36,6 +36,46 @@ RULES = [
     ('android/view/VelocityTracker', 'getAxisVelocity', '(I)F', 'constfloat'),
     ('android/view/VelocityTracker', 'getScaledMinimumFlingVelocity', '(III)I', 'const'),
     ('android/view/VelocityTracker', 'getScaledMaximumFlingVelocity', '(III)I', 'const'),
+
+    # --- API 34/35/36 surface used by Compose / text stack ---
+    ('android/text/StaticLayout$Builder', 'setUseBoundsForWidth',
+     '(Z)Landroid/text/StaticLayout$Builder;', 'self'),
+    ('android/view/View', 'registerCalledFromWrongThreadListener',
+     '(Landroid/view/View$CalledFromWrongThreadListener;)V', 'void'),
+    ('android/view/View', 'dispatchOnScrollChanged', '()V', 'void'),
+    ('android/view/View', 'systemOverlays', '()I', 'const'),
+    ('android/app/Activity', 'isTransitioningToPip', '()Z', 'const'),
+    ('android/view/Window', 'setAllowPassThroughOnTouchOutside', '(Z)V', 'void'),
+    ('android/view/MotionEvent', 'obtain',
+     '(JJII[Landroid/view/MotionEvent$PointerProperties;[Landroid/view/MotionEvent$PointerCoords;'
+     'IIFFIIIIII)Landroid/view/MotionEvent;', 'const'),
+    ('android/app/ApplicationExitInfo', 'getAnrInfo',
+     '()Landroid/app/ApplicationExitInfo$AnrInfo;', 'const'),
+
+    # --- AccessibilityNodeInfo / AccessibilityWindowInfo extras ---
+    ('android/view/accessibility/AccessibilityNodeInfo', 'setExtraRenderingInfo',
+     '(Landroid/view/accessibility/AccessibilityNodeInfo$ExtraRenderingInfo;)V', 'void'),
+    ('android/view/accessibility/AccessibilityNodeInfo', 'getBoundsInWindow',
+     '(Landroid/graphics/Rect;)V', 'void'),
+    ('android/view/accessibility/AccessibilityNodeInfo', 'getSupplementalDescription',
+     '()Ljava/lang/CharSequence;', 'const'),
+    ('android/view/accessibility/AccessibilityNodeInfo', 'getChecked', '()I', 'const'),
+    ('android/view/accessibility/AccessibilityNodeInfo', 'isFieldRequired', '()Z', 'const'),
+    ('android/view/accessibility/AccessibilityNodeInfo', 'getExpandedState', '()I', 'const'),
+    ('android/view/accessibility/AccessibilityNodeInfo', 'getContainerTitle',
+     '()Ljava/lang/CharSequence;', 'const'),
+    ('android/view/accessibility/AccessibilityNodeInfo', 'isAccessibilityDataSensitive',
+     '()Z', 'const'),
+    ('android/view/accessibility/AccessibilityNodeInfo', 'setAccessibilityDataSensitive',
+     '(Z)V', 'void'),
+    ('android/view/accessibility/AccessibilityNodeInfo', 'getTextChangeTypes', '()I', 'const'),
+    ('android/view/accessibility/AccessibilityNodeInfo', 'setTextChangeTypes', '(I)V', 'void'),
+    ('android/view/accessibility/AccessibilityNodeInfo', 'isRequestFromAccessibilityTool',
+     '()Z', 'const'),
+    ('android/view/accessibility/AccessibilityWindowInfo', 'getBoundingRects',
+     '(I)Ljava/util/List;', 'const'),
+    ('android/view/accessibility/AccessibilityWindowInfo', 'getBoundingRectsIgnoringVisibility',
+     '(I)Ljava/util/List;', 'const'),
 ]
 
 INVOKE = re.compile(r'^(\s*)invoke-(virtual|virtual/range|interface|interface/range|static|static/range|direct|direct/range)\s+\{([^}]*)\},\s+L([\w/$]+);->([\w$<>]+)\((.*?)\)(\S+)\s*$')
