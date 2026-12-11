@@ -68,6 +68,50 @@ def patch_key_path(path):
     return n
 
 
+ME16 = ('(JJII[Landroid/view/MotionEvent$PointerProperties;'
+        '[Landroid/view/MotionEvent$PointerCoords;IIFFIIIIII)Landroid/view/MotionEvent;')
+ME14 = ('(JJII[Landroid/view/MotionEvent$PointerProperties;'
+        '[Landroid/view/MotionEvent$PointerCoords;IIFFIIII)Landroid/view/MotionEvent;')
+
+
+def patch_motionevent_obtain(path):
+    """Downgrade MotionEvent.obtain(16 args) to the 14-arg overload.
+
+    API 34 added displayId + classification at the end of this overload. The app
+    was built with minSdk 36 so it calls the 16-arg form unconditionally. The
+    previous API-backport pass replaced that call with `const null`, which means
+    Compose's pointer pipeline received a null MotionEvent - the press ripple was
+    still drawn but onClick was never dispatched.
+
+    Android 13 does have the 14-arg overload, so rewrite the call:
+        invoke-static/range {vA .. vB},   ...->obtain(<16 args>)
+    ->  invoke-static/range {vA .. vB-2}, ...->obtain(<14 args>)
+    """
+    with open(path, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    if not any(ME16 in l for l in lines):
+        return 0
+    pat = re.compile(r'^(\s*)invoke-static/range\s+\{(v\d+)\s*\.\.\s*(v\d+)\},\s*'
+                     r'Landroid/view/MotionEvent;->obtain\(' + re.escape(ME16) + r'\)\s*$')
+    out = []
+    n = 0
+    for line in lines:
+        m = pat.match(line.rstrip('\n'))
+        if not m:
+            out.append(line)
+            continue
+        indent, lo, hi = m.groups()
+        # drop the last two register slots (displayId, classification)
+        last = int(hi[1:]) - 2
+        out.append('%sinvoke-static/range {%s .. v%d}, Landroid/view/MotionEvent;->obtain(%s)\n'
+                   % (indent, lo, last, ME14))
+        n += 1
+    if n:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.writelines(out)
+    return n
+
+
 def patch_auto_confirm(path):
     """Tap-independent Confirm.
 
@@ -298,13 +342,14 @@ def patch_workspace_h(path):
 
 def main():
     root = sys.argv[1]
-    kp = uri = hh = dw = tr = ac = fc = 0
+    kp = uri = hh = dw = tr = ac = fc = me = 0
     for dirpath, _, names in os.walk(root):
         for n in names:
             if not n.endswith('.smali'):
                 continue
             p = os.path.join(dirpath, n)
             kp += patch_key_path(p)
+            me += patch_motionevent_obtain(p)
             uri += patch_workspace_uri(p)
             hh += patch_workspace_h(p)
             dw += patch_default_workspace(p)
@@ -317,6 +362,7 @@ def main():
     print('trace hooks installed            : %d site(s)' % tr)
     print('auto-confirm hook                : %d site(s)' % ac)
     print('force e() success                : %d site(s)' % fc)
+    print('MotionEvent.obtain 16->14 args   : %d site(s)' % me)
 
 
 if __name__ == '__main__':
