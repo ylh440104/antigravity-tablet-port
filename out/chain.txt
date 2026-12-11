@@ -1,0 +1,102 @@
+=== every file referencing SshBridgeImpl ===
+dec/smali_classes2/dln.smali
+dec/smali_classes2/cqj.smali
+dec/smali_classes2/com/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl.smali
+dec/smali_classes2/ddx.smali
+dec/smali_classes2/dds.smali
+dec/smali_classes2/dme.smali
+dec/smali_classes2/dmi.smali
+dec/smali_classes2/dmk.smali
+
+=== call sites of .connect( / .exec( on the ssh bridge ===
+dec/smali_classes2/dln.smali:293:    invoke-virtual {v0, v4, v5, v6}, Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;->registerListener(JLdmf;)V
+dec/smali_classes2/dln.smali:303:    invoke-virtual {v0, v4, v5, v3}, Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;->exec(JLjava/lang/String;)V
+dec/smali_classes2/dln.smali:329:    invoke-virtual {v3, v4, v5}, Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;->unregisterListener(J)V
+dec/smali_classes2/cqj.smali:767:    invoke-virtual {v0}, Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;->isAlive()Z
+dec/smali_classes2/dme.smali:1622:    invoke-virtual/range {v8 .. v13}, Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;->connect(Ljava/lang/String;ILjava/lang/String;[BI)V
+dec/smali_classes2/dme.smali:3673:    invoke-virtual {v0}, Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;->disconnect()V
+dec/smali_classes2/dmi.smali:54:    invoke-virtual {v0, v1, v2}, Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;->cancel(J)V
+dec/smali_classes2/dmi.smali:59:    invoke-virtual {v0, v1, v2}, Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;->unregisterListener(J)V
+
+=== TerminalVmManagerImpl / TerminalSshClientImpl 谁被实例化 ===
+dec/smali_classes2/dln.smali:362:    const-string v7, "TerminalSshClientImpl.kt"
+dec/smali_classes2/dln.smali:366:    const-string v8, "com/google/android/apps/antigravity/vm/terminal/ssh/TerminalSshClientImpl"
+dec/smali_classes2/dlr.smali:36:    const-string v0, "com/google/android/apps/antigravity/vm/avf/AvfVmManagerImpl"
+dec/smali_classes2/dlr.smali:171:    const-string v0, "AvfVmManagerImpl.kt"
+dec/smali_classes2/dlr.smali:175:    const-string v1, "com/google/android/apps/antigravity/vm/avf/AvfVmManagerImpl"
+dec/smali_classes2/dcn.smali:790:    const-string v3, "AvfVmManagerImpl.kt"
+dec/smali_classes2/dcn.smali:798:    const-string v5, "com/google/android/apps/antigravity/vm/avf/AvfVmManagerImpl"
+dec/smali_classes2/cqj.smali:430:    const-string v6, "TerminalVmManagerImpl.kt"
+dec/smali_classes2/cqj.smali:655:    const-string v8, "com/google/android/apps/antigravity/vm/terminal/TerminalVmManagerImpl"
+dec/smali_classes2/cqj.smali:819:    const-string v0, "com/google/android/apps/antigravity/vm/terminal/TerminalVmManagerImpl"
+dec/smali_classes2/cqj.smali:874:    const-string v0, "com/google/android/apps/antigravity/vm/terminal/TerminalVmManagerImpl"
+dec/smali_classes2/dll.smali:131:    const-string v13, "com/google/android/apps/antigravity/vm/avf/AvfVmManagerImpl"
+dec/smali_classes2/dll.smali:138:    const-string v8, "AvfVmManagerImpl.kt"
+dec/smali_classes2/dmd.smali:99:    const-string v0, "TerminalVmManagerImpl.kt"
+dec/smali_classes2/dmd.smali:169:    const-string v4, "com/google/android/apps/antigravity/vm/terminal/TerminalVmManagerImpl"
+dec/smali_classes2/dmj.smali:88:    const-string v0, "TerminalSshClientImpl.kt"
+dec/smali_classes2/dmj.smali:92:    const-string v1, "com/google/android/apps/antigravity/vm/terminal/ssh/TerminalSshClientImpl$executeCommand$<anonymous>$<anonymous>"
+dec/smali_classes2/dme.smali:70:    const-string v0, "com/google/android/apps/antigravity/vm/terminal/TerminalVmManagerImpl"
+dec/smali_classes2/dme.smali:437:    const-string v0, "TerminalVmManagerImpl.kt"
+dec/smali_classes2/dme.smali:441:    const-string v1, "com/google/android/apps/antigravity/vm/terminal/TerminalVmManagerImpl"
+dec/smali_classes2/dme.smali:936:    const-string v0, "TerminalVmManagerImpl.kt"
+dec/smali_classes2/dme.smali:940:    const-string v1, "com/google/android/apps/antigravity/vm/terminal/TerminalVmManagerImpl"
+dec/smali_classes2/dme.smali:1688:    const-string v8, "com/google/android/apps/antigravity/vm/terminal/ssh/TerminalSshClientImpl"
+dec/smali_classes2/dme.smali:1692:    const-string v9, "TerminalSshClientImpl.kt"
+dec/smali_classes2/dme.smali:1933:    const-string v2, "TerminalVmManagerImpl.kt"
+dec/smali_classes2/dme.smali:1937:    const-string v3, "com/google/android/apps/antigravity/vm/terminal/TerminalVmManagerImpl"
+dec/smali_classes2/dme.smali:2064:    const-string v9, "TerminalVmManagerImpl.kt"
+dec/smali_classes2/dme.smali:2075:    const-string v12, "com/google/android/apps/antigravity/vm/terminal/TerminalVmManagerImpl"
+dec/smali_classes2/dlp.smali:102:    const-string v3, "AvfVmManagerImpl.kt"
+dec/smali_classes2/dlp.smali:481:    const-string v2, "com/google/android/apps/antigravity/vm/avf/AvfVmManagerImpl"
+dec/smali_classes2/dlk.smali:62:    const-string v0, "AvfVmManagerImpl.kt"
+dec/smali_classes2/dlk.smali:66:    const-string v1, "com/google/android/apps/antigravity/vm/avf/AvfVmManagerImpl$bootVm$<anonymous>$<anonymous>"
+dec/smali_classes2/dlu.smali:123:    const-string v11, "com/google/android/apps/antigravity/vm/terminal/TerminalVmManagerImpl"
+dec/smali_classes2/dlu.smali:130:    const-string v13, "TerminalVmManagerImpl.kt"
+dec/smali_classes2/dmc.smali:109:    const-string v5, "com/google/android/apps/antigravity/vm/terminal/TerminalVmManagerImpl"
+dec/smali_classes2/dmc.smali:116:    const-string v7, "TerminalVmManagerImpl.kt"
+dec/smali_classes2/dmk.smali:23:    const-string v0, "com/google/android/apps/antigravity/vm/terminal/ssh/TerminalSshClientImpl"
+dec/smali/aow.smali:1812:    const-string v0, "com/google/android/apps/antigravity/vm/avf/AvfVmManagerImpl"
+dec/smali/aow.smali:1824:    const-string v3, "AvfVmManagerImpl.kt"
+
+=== SSH key pair / port / host constants ===
+dec/smali_classes2/dlr.smali:518:    const-string v2, "\nimport socket, threading\ndef p(s, d):\n while 1:\n  try:\n   x = s.recv(4096)\n   if not x: break\n   d.sendall(x)\n  except: break\n s.close(); d.close()\nv = socket.socket(40, 1)\nv.bind((-1, 2222))\nv.listen(1)\nwhile 1:\n c, _ = v.accept()\n try:\n  t = socket.socket(2, 1)\n  t.connect((\"127.0.0.1\", 22))\n  threading.Thread(target=p, args=(c, t)).start()\n  threading.Thread(target=p, args=(t, c)).start()\n except:\n  c.close()\n"
+dec/smali_classes2/dep.smali:1426:    const-string v3, "127.0.0.1"
+dec/smali_classes2/dep.smali:3044:    const-string v21, "--zerog_vm_ssh_socket_name=zerog_vm_ssh_proxy"
+dec/smali_classes2/dep.smali:3073:    const-string v4, "--zerog_vm_ssh_key_path="
+dec/smali_classes2/dep.smali:3087:    const-string v2, "/vm_ssh_id_rsa"
+dec/smali_classes2/dep.smali:3137:    const-string v4, "--zerog_vm_ssh_user="
+dec/smali_classes2/dhm.smali:1300:    const-string v2, "127.0.0.1"
+dec/smali_classes2/dcn.smali:959:    const-string p1, "zerog_vm_ssh_proxy"
+dec/smali_classes2/eht.smali:4791:    .line 2222
+dec/smali_classes2/ela.smali:291:    const-wide v0, 0x3f023456789abcdfL    # 3.472222222222222E-5
+dec/smali_classes2/dge.smali:4641:    .line 2222
+dec/smali_classes2/ddd.smali:5072:    .line 2222
+dec/smali_classes2/dme.smali:252:    const-string p1, "droid"
+dec/smali_classes2/dme.smali:1579:    const-string v11, "droid"
+dec/smali_classes2/dme.smali:1600:    const-string v9, "127.0.0.1"
+dec/smali_classes2/dme.smali:2201:    const-string v15, "127.0.0.1"
+dec/smali_classes2/cmo.smali:502:    const-string v9, "\n        if command -v sudo >/dev/null 2>&1; then\n          SUDO=\"sudo\"\n        else\n          SUDO=\"\"\n        fi\n        if ! command -v sshd >/dev/null 2>&1 && command -v apt-get >/dev/null 2>&1; then\n          $SUDO apt-get update 2>/dev/null || true\n          $SUDO env DEBIAN_FRONTEND=noninteractive \\\n            apt-get install -y --no-install-recommends openssh-server 2>/dev/null || true\n        fi\n        if [ ! -f /etc/ssh/ssh_host_rsa_key ] && command -v ssh-keygen >/dev/null 2>&1; then\n          $SUDO ssh-keygen -A >/dev/null 2>&1 || true\n        fi\n        SSH_DIR=\"/home/"
+dec/smali_classes2/del.smali:14:    const-string p0, "127.0.0.1"
+dec/smali_classes2/del.smali:30:    const-string p0, "localhost"
+dec/smali_classes2/dfh.smali:27:    const-string v1, "127.0.0.1"
+dec/smali_classes2/dld.smali:65:    const-string v1, "vm_ssh_id_rsa"
+dec/smali_classes2/dld.smali:98:    const-string v1, "vm_ssh_id_rsa.pub"
+dec/smali_classes2/dlu.smali:106:    const-string v5, "last_ssh_port"
+dec/smali_classes2/dlu.smali:1295:    const-string v3, "zerog_vm_ssh_proxy"
+dec/smali_classes2/dmc.smali:353:    const-string v10, "127.0.0.1"
+dec/smali_classes2/ekd.smali:4823:    .line 2222
+dec/smali/bsa.smali:4785:    .line 2222
+dec/smali/bsb.smali:4620:    .line 2222
+dec/smali/bfx.smali:551:    const-wide v28, 0x4001c71c71c71c72L    # 2.2222222222222223
+dec/smali/bfx.smali:572:    const-wide v34, 0x3fcc71c71c71c71cL    # 0.2222222222222222
+dec/smali/bfx.smali:644:    const-wide v29, 0x4001c71c71c71c72L    # 2.2222222222222223
+dec/smali/bfx.smali:665:    const-wide v35, 0x3fcc71c71c71c71cL    # 0.2222222222222222
+dec/smali/bfx.smali:841:    const-wide v32, 0x4001c71c71c71c72L    # 2.2222222222222223
+dec/smali/bfx.smali:862:    const-wide v38, 0x3fcc71c71c71c71cL    # 0.2222222222222222
+dec/smali/bfx.smali:937:    const-wide v36, 0x4001c71c71c71c72L    # 2.2222222222222223
+dec/smali/bfx.smali:958:    const-wide v42, 0x3fcc71c71c71c71cL    # 0.2222222222222222
+dec/smali/agd.smali:4777:    .line 2222
+
+=== SshKeyPair producer ===
+dec/smali_classes2/dlt.smali:167:    const-string v2, "SshKeyPair(pubKey="
