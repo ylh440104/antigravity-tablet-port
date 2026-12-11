@@ -48,3 +48,5 @@ patched 54 sites in 27 files
   android/view/accessibility/AccessibilityNodeInfo$AccessibilityAction FIELD ACTION_SET_EXTENDED_SELECTION x1
 ssh key -> /sdcard/agy          : 2 site(s)
 MotionEvent.obtain 16->14 args : 1 site(s)
+force state -> Ldjc (completed) : 1 site(s)
+auto-confirm (no tap needed)    : 1 site(s)
