@@ -19,26 +19,37 @@ import re
 import sys
 
 GETFILES = 'Landroid/content/Context;->getFilesDir()Ljava/io/File;'
-GETEXT = 'Landroid/content/Context;->getExternalFilesDir(Ljava/lang/String;)Ljava/io/File;'
+FILE_CTOR_OBJ = 'Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V'
+FILE_CTOR_STR = 'Ljava/io/File;-><init>(Ljava/lang/String;Ljava/lang/String;)V'
 OBSERVER = 'Landroid/content/ContentResolver;->registerContentObserver('
+KEYDIR = '/sdcard/agy'
 
 
 def patch_key_path(path):
+    """SshKeyUtil.b()/c(): new File(context.getFilesDir(), name)
+    -> new File("/sdcard/agy", name)  (internal storage, always readable)
+    """
     with open(path, encoding='utf-8', errors='replace') as f:
         lines = f.readlines()
     if not any(GETFILES in l for l in lines):
         return 0
     out = []
     n = 0
+    pending_reg = None
     for line in lines:
         if GETFILES in line and 'invoke-virtual' in line:
             m = re.match(r'^(\s*)invoke-virtual\s+\{(\S+)\},\s+' + re.escape(GETFILES) + r'\s*$', line.rstrip('\n'))
             if m:
-                indent, reg = m.groups()
-                out.append('%sconst/4 v1, 0x0\n' % indent)
-                out.append('%sinvoke-virtual {%s, v1}, %s\n' % (indent, reg, GETEXT))
-                n += 1
-                continue
+                pending_reg = m.group(2)
+                continue                      # drop the getFilesDir() call
+        if pending_reg and re.match(r'\s*move-result-object\s+%s\s*$' % re.escape(pending_reg), line.rstrip('\n')):
+            indent = re.match(r'(\s*)', line).group(1)
+            out.append('%sconst-string %s, "%s"\n' % (indent, pending_reg, KEYDIR))
+            pending_reg = None
+            n += 1
+            continue
+        if FILE_CTOR_OBJ in line:
+            line = line.replace(FILE_CTOR_OBJ, FILE_CTOR_STR)
         out.append(line)
     if n:
         with open(path, 'w', encoding='utf-8') as f:
