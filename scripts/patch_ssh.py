@@ -208,6 +208,7 @@ def patch_setup_completed(path):
             '    invoke-static {v0}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;\n',
             '    move-result-object v0\n',
             '    iput-object v0, p0, Ldjl;->l:Landroid/net/Uri;\n',
+            '    invoke-virtual {p0}, Ldjl;->e()V\n',
         ]
         lines[ins:ins] = block
         changed += 1
@@ -219,6 +220,49 @@ def patch_setup_completed(path):
 
 
 WORKSPACE_H = '.method public final h(Landroid/net/Uri;)Z'
+
+
+def patch_djl_initial_state(path):
+    """Force SetupViewModel's initial state to the same state used when the
+    original setup_completed flag is true.
+
+    Original constructor:
+        if (n) Ldjc.a        # completed
+        else  Ldjg.a          # folder-selection wizard
+
+    The previous patch changed n, but the Compose state could already be created
+    from the false branch. Replace the branch itself so a fresh process can never
+    enter the picker state.
+    """
+    with open(path, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    if not any(re.match(r'^\.class\b[^\n]*\bLdjl;\s*$', l) for l in lines):
+        return 0
+    start = None
+    for i, l in enumerate(lines):
+        if l.strip() == 'if-eqz p1, :cond_0':
+            # only the constructor's setup flag branch, before the first .end method
+            if any('setup_completed' in x for x in lines[max(0, i-25):i]):
+                start = i
+                break
+    if start is None:
+        return 0
+    end = None
+    for j in range(start, min(len(lines), start + 20)):
+        if lines[j].strip() == ':goto_0':
+            end = j
+            break
+    if end is None:
+        return 0
+    indent = re.match(r'(\s*)', lines[start]).group(1)
+    lines[start:end + 1] = [
+        indent + 'sget-object p2, Ldjc;->a:Ldjc;\n',
+        '\n',
+        indent + ':goto_0\n',
+    ]
+    with open(path, 'w', encoding='utf-8') as f:
+        f.writelines(lines)
+    return 1
 
 
 def patch_workspace_h(path):
@@ -333,7 +377,7 @@ def patch_observer(path):
 
 def main():
     root = sys.argv[1]
-    kp = ob = st = ni = sc = ss = wh = 0
+    kp = ob = st = ni = sc = ss = wh = ds = 0
     for dirpath, _, names in os.walk(root):
         for n in names:
             if not n.endswith('.smali'):
@@ -345,6 +389,7 @@ def main():
             sc += patch_setup_completed(p)
             ss += patch_setup_step(p)
             wh += patch_workspace_h(p)
+            ds += patch_djl_initial_state(p)
     print('key path -> %s : %d site(s)' % (KEYDIR, kp))
     print('registerContentObserver nop-ed   : %d site(s)' % ob)
     print('Terminal-app startActivity nop-ed: %d site(s)' % st)
@@ -352,6 +397,7 @@ def main():
     print('onboarding skipped (setup_completed): %d site(s)' % sc)
     print('setup step2 -> auto confirm        : %d site(s)' % ss)
     print('workspace h() -> always true       : %d site(s)' % wh)
+    print('SetupViewModel initial state -> done: %d site(s)' % ds)
     if not kp:
         print('WARNING: SshKeyUtil getFilesDir not found')
     if not ob:
