@@ -111,6 +111,46 @@ def patch_motionevent_obtain(path):
     return n
 
 
+def patch_delete_directory_step(path):
+    """Delete the APP_DIRECTORY step from the setup wizard UI.
+
+    In `dis` (the Compose state machine) each step is dispatched by ordinal:
+
+        168| if-eqz v0, :cond_5        # 0 NOTIFICATIONS
+        175| if-eq  v0, v2, :cond_4    # 1 TERMINAL
+        182| if-eq  v0, v3, :cond_2    # 2 APP_DIRECTORY   <-- renders the page
+        189| if-ne  v0, p0, :cond_1    # 3 START_SERVICE
+        193| check-cast v1, Ldjl;      #    completion code starts here
+
+    We retarget the ordinal-2 jump to the completion block, so ordinal 2 never
+    renders the directory screen: it behaves exactly like "step 3 / done".
+    """
+    with open(path, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    if not any(re.match(r'^\.class\b[^\n]*\bLdis;\s*$', l) for l in lines):
+        return 0
+    changed = 0
+    for i, l in enumerate(lines):
+        s = l.strip()
+        if s.startswith('if-eq v0, v3, :cond_2'):
+            indent = re.match(r'(\s*)', l).group(1)
+            lines[i] = '%sif-eq v0, v3, :agport_done\n' % indent
+            changed += 1
+            # insert the label right before the completion block
+            for j in range(i, min(len(lines), i + 20)):
+                if lines[j].strip().startswith('check-cast v1, Ldjl;'):
+                    indent2 = re.match(r'(\s*)', lines[j]).group(1)
+                    lines.insert(j, '\n%s:agport_done\n' % indent2)
+                    changed += 1
+                    break
+            break
+    if changed == 2:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.writelines(lines)
+        return 1
+    return 0
+
+
 def patch_auto_confirm(path):
     """Tap-independent Confirm.
 
@@ -341,7 +381,7 @@ def patch_workspace_h(path):
 
 def main():
     root = sys.argv[1]
-    kp = uri = hh = dw = tr = ac = fc = me = 0
+    kp = uri = hh = dw = tr = ac = fc = me = sk = 0
     for dirpath, _, names in os.walk(root):
         for n in names:
             if not n.endswith('.smali'):
@@ -349,6 +389,7 @@ def main():
             p = os.path.join(dirpath, n)
             kp += patch_key_path(p)
             me += patch_motionevent_obtain(p)
+            sk += patch_delete_directory_step(p)
             uri += patch_workspace_uri(p)
             hh += patch_workspace_h(p)
             dw += patch_default_workspace(p)
@@ -362,6 +403,7 @@ def main():
     print('auto-confirm hook                : %d site(s)' % ac)
     print('force e() success                : %d site(s)' % fc)
     print('MotionEvent.obtain 16->14 args   : %d site(s)' % me)
+    print('APP_DIRECTORY step deleted       : %d site(s)' % sk)
 
 
 if __name__ == '__main__':
