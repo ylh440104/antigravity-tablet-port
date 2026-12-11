@@ -141,6 +141,37 @@ class Axml:
         print('  !! %s@%s not found' % (el_name, attr_name))
         return False
 
+    def remove_attr(self, el_name, attr_name):
+        """Physically delete an attribute (rewrites that element chunk)."""
+        d = self.d
+        for el in self.elements:
+            if el['name'] != el_name:
+                continue
+            names = [a['name'] for a in el['attrs']]
+            if attr_name not in names:
+                continue
+            i = names.index(attr_name)
+            off, csize = el['off'], el['csize']
+            astart = struct.unpack('<H', d[off + 24:off + 26])[0]
+            attrs_start = off + 16 + astart
+            stride = struct.unpack('<H', d[off + 26:off + 28])[0] or 20
+            head_len = attrs_start - off
+            new_chunk = bytearray(bytes(d[off:off + head_len]) +
+                                  bytes(d[attrs_start:attrs_start + i * stride]) +
+                                  bytes(d[attrs_start + (i + 1) * stride:off + csize]))
+            struct.pack_into('<I', new_chunk, 4, len(new_chunk))       # chunk size
+            acount = struct.unpack('<H', new_chunk[28:30])[0]
+            struct.pack_into('<H', new_chunk, 28, acount - 1)          # attributeCount
+            self.d = bytearray(bytes(d[:off]) + bytes(new_chunk) + bytes(d[off + csize:]))
+            struct.pack_into('<I', self.d, 4, len(self.d))             # total size
+            print('  removed attribute %s@%s (shrink %d bytes)' % (
+                el_name, attr_name, csize - len(new_chunk)))
+            self.elements = []
+            self._parse_elements()
+            return True
+        print('  !! %s@%s not found' % (el_name, attr_name))
+        return False
+
     def dump(self, only=None):
         for el in self.elements:
             if only and el['name'] not in only:
@@ -168,10 +199,7 @@ def main():
     ax.dump(only=('manifest', 'uses-sdk'))
     print('== patching ==')
     ax.set_int_attr('uses-sdk', 'minSdkVersion', min_sdk)
-    idx = ax.find_string('base__abi,base__density')
-    if idx >= 0:
-        ax._zero_string(idx)
-        print('  cleared requiredSplitTypes value string (idx %d)' % idx)
+    ax.remove_attr('manifest', 'requiredSplitTypes')
     ax.save(out)
     chk = Axml(open(out, 'rb').read())
     print('== after ==')
