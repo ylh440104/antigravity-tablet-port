@@ -44,10 +44,12 @@ jobs:
         run: |
           cd work
           SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-          python3 ../scripts/scan_missing_api.py dec "$SDK/platforms/android-33/android.jar" 2 > analysis.txt || true
-          head -120 analysis.txt
-          echo '...'
+          python3 ../scripts/scan_missing_api.py dec "$SDK/platforms/android-33/android.jar" 1 > analysis.txt || true
           grep -c '^###' analysis.txt || true
+          grep -E '^   ' analysis.txt | grep -v '<init>' > noninit.txt
+          echo '--- real (non-constructor) gaps ---'
+          wc -l noninit.txt
+          cat noninit.txt
 
       - uses: actions/upload-artifact@v4
         with:
