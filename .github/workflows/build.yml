@@ -78,9 +78,7 @@ jobs:
           BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
           echo "build-tools: $BT"
           "$BT/zipalign" -f -p 4 unsigned.apk aligned.apk
-          keytool -genkeypair -keystore ks.jks -storepass android -keypass android \
-            -alias agport -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=AntigravityTabletPort" >/dev/null 2>&1
+          cp ../signing/port.jks ks.jks
           "$BT/apksigner" sign --ks ks.jks --ks-pass pass:android --key-pass pass:android \
             --out Antigravity-ported.apk aligned.apk
           "$BT/apksigner" verify --print-certs Antigravity-ported.apk | head -3
