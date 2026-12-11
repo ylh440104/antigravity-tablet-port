@@ -1,0 +1,181 @@
+===== files by name =====
+dec/smali_classes2/fvm.smali
+dec/smali_classes2/cvm.smali
+dec/smali_classes2/com/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl.smali
+dec/smali_classes2/com/google/android/apps/antigravity/storage/installedpackage/InstalledPackageDatabase_Impl.smali
+dec/smali_classes2/com/google/android/apps/antigravity/storage/installedpackage/InstalledPackageDatabase.smali
+dec/smali_classes2/com/google/android/apps/antigravity/floatingwindow/FloatingWindowService.smali
+dec/smali_classes2/com/google/android/apps/antigravity/tool/InstallPackageReceiver.smali
+dec/smali_classes2/com/google/android/apps/antigravity/oauth/OAuthActivity.smali
+dec/smali_classes2/com/google/android/apps/antigravity/MainActivity.smali
+dec/smali_classes2/com/google/android/apps/antigravity/service/LanguageServerService.smali
+dec/smali_classes2/com/google/android/apps/antigravity/AntigravityApp.smali
+dec/smali_classes2/com/google/android/apps/antigravity/documentsprovider/AntigravityDocumentsProvider.smali
+dec/smali_classes2/gvm.smali
+dec/smali_classes2/dvm.smali
+dec/smali_classes2/evm.smali
+dec/smali/avf.smali
+dec/smali/bvm.smali
+dec/smali/avm.smali
+dec/smali/vm.smali
+
+===== who references VirtualMachine* / MENAGE_TERMINAL =====
+dec/smali_classes2/dlr.smali
+dec/smali_classes2/dlp.smali
+dec/smali_classes2/dln.smali
+dec/smali_classes2/dcn.smali
+dec/smali_classes2/dlk.smali
+dec/smali_classes2/dll.smali
+
+===== strings that matter =====
+--- LANGUAGE_SERVER ---
+dec/smali_classes2/dep.smali:1801:    const-string v12, "liblanguage_server.so"
+dec/smali_classes2/dep.smali:2229:    const-string v5, ".language_server_shim"
+dec/smali_classes2/dep.smali:2238:    const-string v5, "/bin/language_server_shim"
+dec/smali_classes2/dep.smali:2308:    const-string v5, "Failed to deploy language_server_shim asset to %s"
+dec/smali_classes2/den.smali:257:    const-string v0, "\" /usr/local/bin/language_server_shim 2>/dev/null || $SUDO ln -sfn \""
+dec/smali_classes2/den.smali:271:    const-string v0, "\" /usr/local/bin/language_server_shim\n          ln -sfn \""
+dec/smali_classes2/den.smali:424:    const-string p1, "Failed to link language_server_shim / agentapi in guest VM"
+
+--- ANTIGRAVITY ---
+dec/smali_classes2/gua.smali:2051:    const-string v1, "com/google/android/apps/antigravity/screens/languageserver/extension/PlayUpdateExtension"
+dec/smali_classes2/dkv.smali:30:    const-string v0, "com/google/android/apps/antigravity/tool/UpdateAppQualityReportTool"
+dec/smali_classes2/dew.smali:19:    const-string v0, "com/google/android/apps/antigravity/mcp/AntigravityMcpConfigHook"
+dec/smali_classes2/ddx.smali:156:    new-instance p0, Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;
+dec/smali_classes2/ddx.smali:160:    invoke-direct {p0}, Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;-><init>()V
+dec/smali_classes2/ddx.smali:350:    const-string p0, "ANTIGRAVITY_ANDROID_PRIMES"
+dec/smali_classes2/dmb.smali:236:    const-string v1, "com/google/android/apps/antigravity/screens/languageserver/LanguageServerViewModel"
+dec/smali_classes2/cqj.smali:43:.method public constructor <init>(Lcom/google/android/apps/antigravity/MainActivity;Lgaq;I)V
+dec/smali_classes2/cqj.smali:655:    const-string v8, "com/google/android/apps/antigravity/vm/terminal/TerminalVmManagerImpl"
+dec/smali_classes2/cqj.smali:763:    iget-object v0, p1, Ldmk;->d:Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;
+dec/smali_classes2/cqj.smali:767:    invoke-virtual {v0}, Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;->isAlive()Z
+dec/smali_classes2/cqj.smali:819:    const-string v0, "com/google/android/apps/antigravity/vm/terminal/TerminalVmManagerImpl"
+dec/smali_classes2/cqj.smali:874:    const-string v0, "com/google/android/apps/antigravity/vm/terminal/TerminalVmManagerImpl"
+dec/smali_classes2/cqj.smali:1075:    check-cast p1, Lcom/google/android/apps/antigravity/MainActivity;
+dec/smali_classes2/cqj.smali:1079:    invoke-virtual {p1}, Lcom/google/android/apps/antigravity/MainActivity;->g()Ldli;
+dec/smali_classes2/cqj.smali:1166:    check-cast p1, Lcom/google/android/apps/antigravity/MainActivity;
+dec/smali_classes2/cqj.smali:1170:    invoke-virtual {p1}, Lcom/google/android/apps/antigravity/MainActivity;->g()Ldli;
+dec/smali_classes2/cqj.smali:1219:    check-cast p1, Lcom/google/android/apps/antigravity/MainActivity;
+dec/smali_classes2/cqj.smali:1223:    invoke-virtual {p1}, Lcom/google/android/apps/antigravity/MainActivity;->w()V
+dec/smali_classes2/cqj.smali:1240:    sget-object v0, Lcom/google/android/apps/antigravity/MainActivity;->b:Lffq;
+dec/smali_classes2/cqj.smali:1264:    const-string v0, "com/google/android/apps/antigravity/MainActivity"
+dec/smali_classes2/cqj.smali:1987:    check-cast p0, Lcom/google/android/apps/antigravity/MainActivity;
+dec/smali_classes2/cqj.smali:1991:    invoke-direct {v0, p0, p2, v1}, Lcqj;-><init>(Lcom/google/android/apps/antigravity/MainActivity;Lgaq;I)V
+dec/smali_classes2/dec.smali:7:.field final synthetic a:Lcom/google/android/apps/antigravity/floatingwindow/FloatingWindowService;
+dec/smali_classes2/dec.smali:11:.method public constructor <init>(Lcom/google/android/apps/antigravity/floatingwindow/FloatingWindowService;)V
+dec/smali_classes2/dec.smali:15:    iput-object p1, p0, Ldec;->a:Lcom/google/android/apps/antigravity/floatingwindow/FloatingWindowService;
+dec/smali_classes2/dff.smali:120:    const-string v5, "com/google/android/apps/antigravity/mcp/LightweightHttpServer$LocalSocketListener"
+dec/smali_classes2/dff.smali:224:    const-string v3, "com/google/android/apps/antigravity/mcp/LightweightHttpServer$LocalSocketListener"
+dec/smali_classes2/dep.smali:53:    const-string v0, "com/google/android/apps/antigravity/languageserver/LanguageServerManagerImpl"
+dec/smali_classes2/dep.smali:268:    const-string v1, "com/google/android/apps/antigravity/languageserver/LanguageServerManagerImpl"
+dec/smali_classes2/dep.smali:760:    const-string v1, "com/google/android/apps/antigravity/languageserver/LanguageServerManagerImpl"
+dec/smali_classes2/dep.smali:1058:    const-string v0, "com/google/android/apps/antigravity/languageserver/LanguageServerManagerImpl"
+dec/smali_classes2/dep.smali:1104:    const-string v1, "com/google/android/apps/antigravity/languageserver/LanguageServerManagerImpl"
+dec/smali_classes2/dep.smali:1526:    const-string v2, "com/google/android/apps/antigravity/uds/LocalLoopbackProxyImpl"
+dec/smali_classes2/dep.smali:1680:    const-string v3, "com/google/android/apps/antigravity/mcp/LightweightHttpServer"
+dec/smali_classes2/dep.smali:1744:    const-string v2, "antigravity-android-tool"
+dec/smali_classes2/dep.smali:1768:    const-string v7, "com/google/android/apps/antigravity/languageserver/LanguageServerManagerImpl"
+dec/smali_classes2/dep.smali:1956:    const-string v13, "antigravity-ide"
+dec/smali_classes2/dep.smali:1981:    const-string v14, "antigravity"
+dec/smali_classes2/dep.smali:2425:    const-string v4, "antigravity_mcp"
+
+--- ssh ---
+dec/smali_classes2/cii.smali:408:    invoke-virtual {p0}, Landroid/view/View;->isShown()Z
+dec/smali_classes2/cii.smali:613:    invoke-virtual {p0}, Landroid/view/View;->isShown()Z
+dec/smali_classes2/ddx.smali:156:    new-instance p0, Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;
+dec/smali_classes2/ddx.smali:160:    invoke-direct {p0}, Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;-><init>()V
+dec/smali_classes2/cqj.smali:659:    const-string v9, "startSshLivenessCheckJob$<anonymous>"
+dec/smali_classes2/cqj.smali:763:    iget-object v0, p1, Ldmk;->d:Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;
+dec/smali_classes2/cqj.smali:767:    invoke-virtual {v0}, Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;->isAlive()Z
+dec/smali_classes2/cqj.smali:823:    const-string v8, "startSshLivenessCheckJob$<anonymous>"
+dec/smali_classes2/cqj.smali:843:    const-string v0, "SSH liveness check failed with exception"
+dec/smali_classes2/cqj.smali:878:    const-string v1, "startSshLivenessCheckJob$<anonymous>"
+dec/smali_classes2/cqj.smali:898:    const-string v0, "Terminal VM SSH connection lost, cleaning up and stopping VM"
+dec/smali_classes2/dyu.smali:323:.method public final isShutdown()Z
+dec/smali_classes2/dyu.smali:331:    invoke-interface {p0}, Ljava/util/concurrent/ExecutorService;->isShutdown()Z
+dec/smali_classes2/dep.smali:3044:    const-string v21, "--zerog_vm_ssh_socket_name=zerog_vm_ssh_proxy"
+dec/smali_classes2/dep.smali:3073:    const-string v4, "--zerog_vm_ssh_key_path="
+dec/smali_classes2/dep.smali:3087:    const-string v2, "/vm_ssh_id_rsa"
+dec/smali_classes2/dep.smali:3137:    const-string v4, "--zerog_vm_ssh_user="
+dec/smali_classes2/ia.smali:298:    invoke-virtual {v5}, Lhw;->isShown()Z
+dec/smali_classes2/dlp.smali:485:    const-string v4, "startSshProxy$<anonymous>$<anonymous>"
+dec/smali_classes2/org/chromium/support_lib_boundary/WebMessagePayloadBoundaryInterface.smali:13:.method public abstract getAsSharedArrayBuffer()Ljava/lang/reflect/InvocationHandler;
+dec/smali_classes2/dln.smali:289:    iget-object v0, v0, Ldmk;->d:Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;
+dec/smali_classes2/dln.smali:293:    invoke-virtual {v0, v4, v5, v6}, Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;->registerListener(JLdmf;)V
+dec/smali_classes2/dln.smali:303:    invoke-virtual {v0, v4, v5, v3}, Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;->exec(JLjava/lang/String;)V
+dec/smali_classes2/dln.smali:325:    iget-object v3, v3, Ldmk;->d:Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;
+dec/smali_classes2/dln.smali:329:    invoke-virtual {v3, v4, v5}, Lcom/google/android/apps/antigravity/vm/terminal/ssh/SshBridgeImpl;->unregisterListener(J)V
+dec/smali_classes2/dln.smali:362:    const-string v7, "TerminalSshClientImpl.kt"
+dec/smali_classes2/dln.smali:366:    const-string v8, "com/google/android/apps/antigravity/vm/terminal/ssh/TerminalSshClientImpl"
+dec/smali_classes2/dln.smali:395:    const-string v6, "Failed to start SSH command execution"
+dec/smali_classes2/ir.smali:1116:    invoke-virtual {v2}, Landroid/widget/PopupWindow;->isShowing()Z
+dec/smali_classes2/ir.smali:1457:    invoke-virtual {p0}, Landroid/widget/PopupWindow;->isShowing()Z
+dec/smali_classes2/dlt.smali:167:    const-string v2, "SshKeyPair(pubKey="
+dec/smali_classes2/dcn.smali:778:    const-string v0, "startSshProxy$<anonymous>"
+dec/smali_classes2/dcn.smali:959:    const-string p1, "zerog_vm_ssh_proxy"
+dec/smali_classes2/dcn.smali:1053:    const-string v8, "Rejected SSH proxy connection from uid %d"
+dec/smali_classes2/dcn.smali:1156:    const-string p1, "Failed to start SSH Proxy server"
+dec/smali_classes2/dyk.smali:457:.method public final isShutdown()Z
+dec/smali_classes2/dxy.smali:168:.method public final isShutdown()Z
+dec/smali_classes2/dxy.smali:176:    invoke-interface {p0}, Ljava/util/concurrent/ExecutorService;->isShutdown()Z
+dec/smali_classes2/fkn.smali:913:.method public final isShutdown()Z
+dec/smali_classes2/elw.smali:316:    const-string v1, ", dmabufRssHwmBytes="
+
+--- droid ---
+dec/smali_classes2/dsa.smali:9:.field static b:Landroid/os/HandlerThread; = null
+dec/smali_classes2/dsa.smali:19:.field public final e:Landroid/content/Context;
+dec/smali_classes2/dsa.smali:21:.field public volatile f:Landroid/os/Handler;
+dec/smali_classes2/dsa.smali:53:.method public constructor <init>(Landroid/content/Context;Landroid/os/Looper;)V
+dec/smali_classes2/dsa.smali:88:    invoke-virtual {p1}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
+dec/smali_classes2/dsa.smali:96:    iput-object p1, p0, Ldsa;->e:Landroid/content/Context;
+dec/smali_classes2/dsa.smali:104:    invoke-direct {p1, p2, v0}, Ldtu;-><init>(Landroid/os/Looper;Landroid/os/Handler$Callback;)V
+dec/smali_classes2/dsa.smali:109:    iput-object p1, p0, Ldsa;->f:Landroid/os/Handler;
+dec/smali_classes2/dsa.smali:211:.method public static a()Landroid/os/HandlerThread;
+dec/smali_classes2/dsa.smali:223:    sget-object v1, Ldsa;->b:Landroid/os/HandlerThread;
+dec/smali_classes2/dsa.smali:231:    invoke-virtual {v1}, Landroid/os/HandlerThread;->isAlive()Z
+dec/smali_classes2/dsa.smali:243:    sget-object v1, Ldsa;->b:Landroid/os/HandlerThread;
+dec/smali_classes2/dsa.smali:254:    new-instance v1, Landroid/os/HandlerThread;
+dec/smali_classes2/dsa.smali:266:    invoke-direct {v1, v2, v3}, Landroid/os/HandlerThread;-><init>(Ljava/lang/String;I)V
+dec/smali_classes2/dsa.smali:271:    sput-object v1, Ldsa;->b:Landroid/os/HandlerThread;
+dec/smali_classes2/dsa.smali:275:    invoke-virtual {v1}, Landroid/os/HandlerThread;->start()V
+dec/smali_classes2/dsa.smali:280:    sget-object v1, Ldsa;->b:Landroid/os/HandlerThread;
+dec/smali_classes2/dsa.smali:309:.method public final b(Lcom/google/android/gms/common/internal/GmsClientSupervisorImpl$GmsClientConnectionStatus;)V
+dec/smali_classes2/dsa.smali:313:    iget-object v0, p1, Lcom/google/android/gms/common/internal/GmsClientSupervisorImpl$GmsClientConnectionStatus;->g:Ldsb;
+dec/smali_classes2/dsa.smali:321:    iget-object p0, p0, Ldsa;->f:Landroid/os/Handler;
+dec/smali_classes2/dsa.smali:328:    iget-object v1, p1, Lcom/google/android/gms/common/internal/GmsClientSupervisorImpl$GmsClientConnectionStatus;->g:Ldsb;
+dec/smali_classes2/dsa.smali:332:    invoke-virtual {p0, v0, v1}, Landroid/os/Handler;->removeMessages(ILjava/lang/Object;)V
+dec/smali_classes2/dsa.smali:340:    iput-object p0, p1, Lcom/google/android/gms/common/internal/GmsClientSupervisorImpl$GmsClientConnectionStatus;->g:Ldsb;
+dec/smali_classes2/dsa.smali:348:.method protected final c(Ldrz;Landroid/content/ServiceConnection;)V
+dec/smali_classes2/dsa.smali:376:    check-cast v3, Lcom/google/android/gms/common/internal/GmsClientSupervisorImpl$GmsClientConnectionStatus;
+dec/smali_classes2/dsa.smali:384:    invoke-virtual {v3, p2}, Lcom/google/android/gms/common/internal/GmsClientSupervisorImpl$GmsClientConnectionStatus;->b(Landroid/content/ServiceConnection;)Z
+dec/smali_classes2/dsa.smali:396:    iget-object v0, v3, Lcom/google/android/gms/common/internal/GmsClientSupervisorImpl$GmsClientConnectionStatus;->a:Ljava/util/Map;
+dec/smali_classes2/dsa.smali:405:    invoke-virtual {v3}, Lcom/google/android/gms/common/internal/GmsClientSupervisorImpl$GmsClientConnectionStatus;->c()Z
+dec/smali_classes2/dsa.smali:417:    iget-object p2, p0, Ldsa;->f:Landroid/os/Handler;
+dec/smali_classes2/dsa.smali:424:    invoke-virtual {p2, v0, p1}, Landroid/os/Handler;->obtainMessage(ILjava/lang/Object;)Landroid/os/Message;
+dec/smali_classes2/dsa.smali:432:    iget-object p2, p0, Ldsa;->f:Landroid/os/Handler;
+dec/smali_classes2/dsa.smali:440:    invoke-virtual {p2, p1, v0, v1}, Landroid/os/Handler;->sendMessageDelayed(Landroid/os/Message;J)Z
+dec/smali_classes2/jn.smali:15:.field private e:Landroid/view/animation/Interpolator;
+dec/smali_classes2/jn.smali:69:    iput-object v0, p0, Ljn;->e:Landroid/view/animation/Interpolator;
+dec/smali_classes2/jn.smali:78:.method final a(Landroid/support/v7/widget/RecyclerView;)V
+dec/smali_classes2/jn.smali:100:    invoke-virtual {p1, v0}, Landroid/support/v7/widget/RecyclerView;->F(I)V
+dec/smali_classes2/jn.smali:121:    iget-object v0, p0, Ljn;->e:Landroid/view/animation/Interpolator;
+dec/smali_classes2/jn.smali:162:    iget-object p1, p1, Landroid/support/v7/widget/RecyclerView;->G:Ljs;
+dec/smali_classes2/jn.smali:174:    invoke-virtual {p1, v3, v4, v2, v0}, Ljs;->c(IIILandroid/view/animation/Interpolator;)V
+dec/smali_classes2/jn.smali:207:    invoke-static {p1, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+
+--- /mnt/shared ---
+dec/smali_classes2/dkd.smali:115:    const-string v3, "The absolute path to the code folder inside the Linux VM, e.g., \'/mnt/shared/Documents/my_app\'"
+dec/smali_classes2/cmo.smali:1122:    const-string v1, "\n      if command -v sudo >/dev/null 2>&1; then\n        SUDO=\"sudo\"\n      else\n        SUDO=\"\"\n      fi\n      mkdir -p /storage/emulated 2>/dev/null || $SUDO mkdir -p /storage/emulated\n      ln -sfn /mnt/shared \""
+dec/smali_classes2/cmo.smali:1136:    const-string v1, "\" 2>/dev/null || $SUDO ln -sfn /mnt/shared \""
+
+--- setup_terminal ---
+dec/smali_classes2/dcu.smali:170:    const-string p0, "bash /home/droid/.setup_terminal.sh"
+dec/smali_classes2/dcu.smali:377:    const-string v1, ".setup_terminal.sh"
+dec/smali_classes2/dme.smali:2402:    const-string v15, "setup_terminal.sh"
+
+--- vm_status ---
+dec/smali_classes2/dcq.smali:15:    const-string v0, "content://com.android.virtualization.terminal.provider/vm_status"
+
+--- SHARE_DIRECTORY ---
+dec/smali_classes2/dcu.smali:64:    const-string v0, "com.android.virtualization.terminal.action.SHARE_DIRECTORY"
+
