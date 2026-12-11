@@ -1,0 +1,29 @@
+=== who calls djl.b() (boot VM) ===
+dec/smali_classes2/dgu.smali:150:    invoke-virtual {p0}, Ldjl;->b()V
+dec/smali_classes2/dis.smali:333:    invoke-virtual {v1}, Ldjl;->b()V
+dec/smali_classes2/djl.smali:302:    invoke-virtual {p0}, Ldjl;->b()V
+
+=== who calls djl.e() (onWorkspaceConfirmed) ===
+dec/smali_classes2/dbh.smali:920:    invoke-virtual {v0}, Ldjl;->e()V
+dec/smali/aow.smali:210:    invoke-virtual {v0}, Ldjl;->e()V
+
+=== start-service strings ===
+152:    <string name="starting_language_server">Starting Antigravity Service</string>
+153:    <string name="starting_language_server_desc">Initializing the workspace, runtime resources and backend services.</string>
+
+--- starting_language_server_title =  ---
+--- starting_language_server_desc = 0x7f11017a ---
+dec/smali_classes2/dhm.smali:1445:    const p1, 0x7f11017a
+
+=== every caller of djl methods (surface) ===
+dec/smali_classes2/dbh.smali:878:    invoke-virtual {v0}, Ldjl;->d()V
+dec/smali_classes2/dbh.smali:920:    invoke-virtual {v0}, Ldjl;->e()V
+dec/smali_classes2/djk.smali:64:    invoke-virtual {p1, p0}, Ldjl;->a(Lgaq;)Ljava/lang/Object;
+dec/smali_classes2/diy.smali:284:    invoke-virtual {p1, v3}, Ldjl;->g(Lgcw;)V
+dec/smali_classes2/dgu.smali:150:    invoke-virtual {p0}, Ldjl;->b()V
+dec/smali_classes2/dis.smali:333:    invoke-virtual {v1}, Ldjl;->b()V
+dec/smali_classes2/dis.smali:370:    invoke-virtual {v1}, Ldjl;->d()V
+dec/smali_classes2/cdi.smali:84:    invoke-virtual {p0, v0}, Ldjl;->g(Lgcw;)V
+dec/smali_classes2/djl.smali:302:    invoke-virtual {p0}, Ldjl;->b()V
+dec/smali/aow.smali:210:    invoke-virtual {v0}, Ldjl;->e()V
+dec/smali/bkg.smali:1412:    invoke-virtual {p1, p0}, Ldjl;->a(Lgaq;)Ljava/lang/Object;
