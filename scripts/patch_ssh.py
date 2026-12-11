@@ -71,6 +71,37 @@ def patch_key_path(path):
     return n
 
 
+START_ACT = 'Landroid/content/Context;->startActivity(Landroid/content/Intent;)V'
+
+
+def patch_start_terminal(path):
+    """In bootVm (Ldlu;) drop the startActivity() that hands off to the Android 16
+    Terminal app. There is no such app on this ROM, so the call throws
+    ActivityNotFoundException and the whole boot sequence aborts before it ever
+    reaches the SSH stage. Dropping the call lets the coroutine fall through to
+    where it generates the key pair and dials 127.0.0.1:2222.
+    """
+    with open(path, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    if not any(START_ACT in l for l in lines):
+        return 0
+    if not any(re.match(r'^\.class\b[^\n]*\bLdlu;\s*$', l) for l in lines):
+        return 0
+    out = []
+    n = 0
+    for line in lines:
+        if START_ACT in line:
+            indent = re.match(r'(\s*)', line).group(1)
+            out.append('%snop\n' % indent)
+            n += 1
+            continue
+        out.append(line)
+    if n:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.writelines(out)
+    return n
+
+
 def patch_observer(path):
     with open(path, encoding='utf-8', errors='replace') as f:
         lines = f.readlines()
@@ -93,7 +124,7 @@ def patch_observer(path):
 
 def main():
     root = sys.argv[1]
-    kp = ob = 0
+    kp = ob = st = 0
     for dirpath, _, names in os.walk(root):
         for n in names:
             if not n.endswith('.smali'):
@@ -101,12 +132,16 @@ def main():
             p = os.path.join(dirpath, n)
             kp += patch_key_path(p)
             ob += patch_observer(p)
-    print('key path -> external files dir : %d site(s)' % kp)
-    print('registerContentObserver nop-ed : %d site(s)' % ob)
+            st += patch_start_terminal(p)
+    print('key path -> %s : %d site(s)' % (KEYDIR, kp))
+    print('registerContentObserver nop-ed   : %d site(s)' % ob)
+    print('Terminal-app startActivity nop-ed: %d site(s)' % st)
     if not kp:
         print('WARNING: SshKeyUtil getFilesDir not found')
     if not ob:
         print('WARNING: registerContentObserver not found')
+    if not st:
+        print('WARNING: startActivity(Terminal) not found')
 
 
 if __name__ == '__main__':
