@@ -174,24 +174,48 @@ def patch_setup_completed(path):
         return 0
     if not any(re.match(r'^\.class\b[^\n]*\bLdjl;\s*$', l) for l in lines):
         return 0
-    key_idx = next(i for i, l in enumerate(lines) if SETUP_KEY in l)
-    # The register that carried 0x0 into getSharedPreferences() is ALSO reused as the
-    # default value for getBoolean(). Poking it early changes the *mode* to 1
-    # (MODE_WORLD_READABLE) which throws on modern Android. So: leave the mode alone
-    # and only force the default value, immediately before the getBoolean() call.
-    for j in range(key_idx, min(len(lines), key_idx + 15)):
-        m = re.match(r'^(\s*)invoke-interface\s+\{([^}]*)\},\s*Landroid/content/SharedPreferences;->getBoolean',
-                     lines[j].rstrip('\n'))
-        if m:
-            indent, regs = m.groups()
-            regs_list = [r.strip() for r in regs.split(',')]
-            if len(regs_list) >= 3:
-                default_reg = regs_list[2]
-                lines.insert(j, '%sconst/4 %s, 0x1\n' % (indent, default_reg))
-                with open(path, 'w', encoding='utf-8') as f:
-                    f.writelines(lines)
-                return 1
-    return 0
+    changed = 0
+
+    # 1) force this.n = true, no matter what SharedPreferences says. That is the
+    #    single switch that picks "already set up" over the wizard.
+    for i, l in enumerate(lines):
+        if 'iput-boolean' in l and 'Ldjl;->n:Z' in l:
+            indent = re.match(r'(\s*)', l).group(1)
+            reg = re.search(r'iput-boolean\s+(\S+?),', l).group(1)
+            lines.insert(i, '%sconst/4 %s, 0x1\n' % (indent, reg))
+            changed += 1
+            break
+
+    # 2) pin the workspace Uri to /sdcard/agy inside the constructor, so there is
+    #    never a "pick a folder" step.
+    ctor = None
+    for i, l in enumerate(lines):
+        if l.startswith('.method public constructor <init>('):
+            ctor = i
+            break
+    if ctor is not None:
+        end = ctor
+        while end < len(lines) and lines[end].strip() != '.end method':
+            end += 1
+        # insert just before the final return-void of the constructor
+        ins = end
+        for j in range(end - 1, ctor, -1):
+            if lines[j].strip() == 'return-void':
+                ins = j
+                break
+        block = [
+            '    const-string v0, "file:///sdcard/agy"\n',
+            '    invoke-static {v0}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;\n',
+            '    move-result-object v0\n',
+            '    iput-object v0, p0, Ldjl;->l:Landroid/net/Uri;\n',
+        ]
+        lines[ins:ins] = block
+        changed += 1
+
+    if changed:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.writelines(lines)
+    return changed
 
 
 def patch_observer(path):
