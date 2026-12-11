@@ -21,6 +21,7 @@ jobs:
           java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk >/dev/null
       - name: who consumes the setup state flow
         run: |
+          set +e
           cd work
           : > bkg.txt
           echo '=== readers of djl.m (state flow) ===' >> bkg.txt
