@@ -1,0 +1,47 @@
+################ dgh: who reads djl state ################
+
+################ dgh: branch instructions around those reads ################
+
+################ who calls dgh / dge ################
+dec/smali_classes2/dgv.smali:1118:    new-instance v1, Ldgh;
+dec/smali_classes2/dgv.smali:1126:    invoke-direct {v1, v0}, Ldgh;-><init>(I)V
+dec/smali_classes2/dip.smali:35:    new-instance v0, Ldgh;
+dec/smali_classes2/dip.smali:43:    invoke-direct {v0, v1}, Ldgh;-><init>(I)V
+dec/smali_classes2/dip.smali:69:    new-instance v0, Ldgh;
+dec/smali_classes2/dip.smali:77:    invoke-direct {v0, v1}, Ldgh;-><init>(I)V
+dec/smali_classes2/dip.smali:100:    new-instance v0, Ldgh;
+dec/smali_classes2/dip.smali:108:    invoke-direct {v0, v1}, Ldgh;-><init>(I)V
+dec/smali_classes2/dip.smali:131:    new-instance v0, Ldgh;
+dec/smali_classes2/dip.smali:139:    invoke-direct {v0, v1}, Ldgh;-><init>(I)V
+dec/smali_classes2/dip.smali:162:    new-instance v0, Ldgh;
+dec/smali_classes2/dip.smali:170:    invoke-direct {v0, v1}, Ldgh;-><init>(I)V
+dec/smali_classes2/dip.smali:254:    new-instance v0, Ldgh;
+dec/smali_classes2/dip.smali:262:    invoke-direct {v0, v1}, Ldgh;-><init>(I)V
+dec/smali_classes2/dip.smali:285:    new-instance v0, Ldgh;
+dec/smali_classes2/dip.smali:293:    invoke-direct {v0, v1}, Ldgh;-><init>(I)V
+dec/smali_classes2/dgf.smali:875:    new-instance v2, Ldge;
+dec/smali_classes2/dgf.smali:879:    invoke-direct {v2, v0, v4}, Ldge;-><init>(Ljava/lang/Object;I)V
+dec/smali_classes2/dhm.smali:3090:    new-instance v12, Ldge;
+dec/smali_classes2/dhm.smali:3094:    invoke-direct {v12, v11, v13}, Ldge;-><init>(Ljava/lang/Object;I)V
+dec/smali_classes2/dgd.smali:1912:    new-instance p2, Ldge;
+dec/smali_classes2/dgd.smali:1916:    invoke-direct {p2, p1, v2}, Ldge;-><init>(Ljava/lang/Object;I)V
+dec/smali_classes2/com/google/android/apps/antigravity/documentsprovider/AntigravityDocumentsProvider.smali:1907:    new-instance v4, Ldge;
+dec/smali_classes2/com/google/android/apps/antigravity/documentsprovider/AntigravityDocumentsProvider.smali:1915:    invoke-direct {v4, v2, v5}, Ldge;-><init>(Ljava/lang/Object;I)V
+dec/smali_classes2/cjm.smali:1318:    new-instance v7, Ldge;
+dec/smali_classes2/cjm.smali:1325:    invoke-direct {v7, v12, v8}, Ldge;-><init>(Ljava/lang/Object;I)V
+dec/smali_classes2/cjm.smali:1343:    new-instance v8, Ldge;
+dec/smali_classes2/cjm.smali:1347:    invoke-direct {v8, v12, v6}, Ldge;-><init>(Ljava/lang/Object;I)V
+dec/smali_classes2/cjm.smali:1365:    new-instance v8, Ldge;
+dec/smali_classes2/cjm.smali:1372:    invoke-direct {v8, v12, v11}, Ldge;-><init>(Ljava/lang/Object;I)V
+dec/smali_classes2/cjm.smali:1572:    new-instance v0, Ldge;
+dec/smali_classes2/cjm.smali:1579:    invoke-direct {v0, v2, v6}, Ldge;-><init>(Ljava/lang/Object;I)V
+dec/smali_classes2/dgt.smali:2309:    new-instance v1, Ldge;
+dec/smali_classes2/dgt.smali:2316:    invoke-direct {v1, v0, v5}, Ldge;-><init>(Ljava/lang/Object;I)V
+dec/smali_classes2/dgt.smali:2864:    new-instance v1, Ldge;
+dec/smali_classes2/dgt.smali:2871:    invoke-direct {v1, v0, v3}, Ldge;-><init>(Ljava/lang/Object;I)V
+dec/smali_classes2/dgt.smali:2889:    new-instance v3, Ldge;
+dec/smali_classes2/dgt.smali:2897:    invoke-direct {v3, v0, v6}, Ldge;-><init>(Ljava/lang/Object;I)V
+dec/smali_classes2/dgt.smali:2919:    new-instance v6, Ldge;
+dec/smali_classes2/dgt.smali:2927:    invoke-direct {v6, v5, v7}, Ldge;-><init>(Ljava/lang/Object;I)V
+
+################ dge: its djl reads with context ################
