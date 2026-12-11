@@ -1,0 +1,80 @@
+name: decompile
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  decompile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: fetch source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+
+      - name: decode with apktool
+        run: |
+          cd work
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk > /dev/null
+          echo "smali files:"; find dec -name '*.smali' | wc -l
+
+      - name: locate VM manager / SSH client / LS launcher
+        run: |
+          cd work
+          OUT=findings.txt
+          : > $OUT
+          echo "===== files by name =====" >> $OUT
+          find dec -name '*.smali' | grep -iE 'antigravity|vm|avf|terminal|ssh|language|agent' \
+            | grep -vE 'androidx|android/support|com/google/android/material|gms|play' >> $OUT
+          echo >> $OUT
+          echo "===== who references VirtualMachine* / MENAGE_TERMINAL =====" >> $OUT
+          grep -rl 'android/system/virtualmachine\|virtualization/terminal\|MANAGE_TERMINAL' dec --include='*.smali' >> $OUT
+          echo >> $OUT
+          echo "===== strings that matter =====" >> $OUT
+          for s in LANGUAGE_SERVER ANTIGRAVITY ssh droid '/mnt/shared' setup_terminal vm_status SHARE_DIRECTORY; do
+            echo "--- $s ---" >> $OUT
+            grep -rn --include='*.smali' -i "$s" dec 2>/dev/null | head -40 >> $OUT
+            echo >> $OUT
+          done
+          wc -l $OUT
+
+      - name: dump the TerminalVmManager + AvfVmManager classes
+        run: |
+          cd work
+          D=vmmanagers.txt
+          : > $D
+          for f in $(find dec -path '*antigravity/vm*' -name '*.smali'); do
+            echo "########## $f ##########" >> $D
+            cat "$f" >> $D
+            echo >> $D
+          done
+          S=sshclient.txt
+          : > $S
+          for f in $(find dec -path '*antigravity/vm/terminal/ssh*' -name '*.smali'); do
+            echo "########## $f ##########" >> $S
+            cat "$f" >> $S
+            echo >> $S
+          done
+          wc -l $D $S
+          echo '--- interfaces of TerminalVmManager (method signatures only) ---'
+          grep -E '\.method|\.field' $D | head -80
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: decompile-findings
+          path: |
+            work/findings.txt
+            work/vmmanagers.txt
+            work/sshclient.txt
+          compression-level: 6
+          retention-days: 7
