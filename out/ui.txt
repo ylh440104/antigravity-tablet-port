@@ -1,0 +1,21 @@
+########## App directory ##########
+
+########## Get started ##########
+
+########## Config files will be stored ##########
+
+########## Full path: ##########
+
+########## Change folder ##########
+
+########## agy ##########
+dec/smali_classes2/dhu.smali
+dec/smali_classes2/dgw.smali
+dec/smali/agz.smali
+dec/smali/agy.smali
+
+########## .gemini ##########
+dec/smali_classes2/dgv.smali
+dec/smali_classes2/dmm.smali
+dec/smali_classes2/djb.smali
+
