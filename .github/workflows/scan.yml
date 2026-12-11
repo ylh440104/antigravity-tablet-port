@@ -1,0 +1,56 @@
+name: scan
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: fetch source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+
+      - name: get apktool + reference android.jar
+        run: |
+          cd work
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          echo "SDK=$SDK"
+          ls "$SDK/platforms" || true
+          if [ ! -f "$SDK/platforms/android-33/android.jar" ]; then
+            echo "installing platform 33"
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-33" > /dev/null || true
+          fi
+          ls -l "$SDK/platforms/android-33/android.jar" || true
+
+      - name: decode smali
+        run: |
+          cd work
+          java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk > /dev/null
+          du -sh dec/smali* | tail -5
+
+      - name: scan for API gaps
+        run: |
+          cd work
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          python3 ../scripts/scan_missing_api.py dec "$SDK/platforms/android-33/android.jar" 2 > analysis.txt || true
+          head -120 analysis.txt
+          echo '...'
+          grep -c '^###' analysis.txt || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: api-gap-analysis
+          path: work/analysis.txt
+          retention-days: 7
