@@ -48,6 +48,8 @@ jobs:
           python3 ../scripts/dex_patch.py dec | tee patch_report.txt
           echo '--- force SSH port 2222 ---'
           python3 ../scripts/patch_vm.py dec | tee -a patch_report.txt
+          echo '--- stub bootVm() ---'
+          python3 ../scripts/patch_bootvm.py dec | tee -a patch_report.txt
           echo '--- verify the connect site ---'
           grep -rn 'SshBridgeImpl;->connect' dec --include='*.smali' | head -5
           for f in $(grep -rl 'SshBridgeImpl;->connect' dec --include='*.smali'); do
