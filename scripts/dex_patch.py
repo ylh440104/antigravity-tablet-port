@@ -98,6 +98,32 @@ RULES = [
 ]
 
 INVOKE = re.compile(r'^(\s*)invoke-(virtual|virtual/range|interface|interface/range|static|static/range|direct|direct/range)\s+\{([^}]*)\},\s+L([\w/$]+);->([\w$<>]+)\((.*?)\)(\S+)\s*$')
+FGET = re.compile(r'^(\s*)(sget|iget)(-\w+)?\s+([vp]\d+),\s+L([\w/$]+);->([\w$]+):(\S+)\s*$')
+
+# framework fields that simply do not exist before API 34/36
+FIELD_RULES = {
+    ('android/graphics/ColorSpace$Named', 'BT2020_HLG'),
+    ('android/graphics/ColorSpace$Named', 'BT2020_PQ'),
+    ('android/graphics/ColorSpace$Named', 'OK_LAB'),
+    ('android/os/Build$VERSION', 'SDK_INT_FULL'),
+    ('android/view/accessibility/AccessibilityNodeInfo$AccessibilityAction',
+     'ACTION_SCROLL_IN_DIRECTION'),
+    ('android/view/accessibility/AccessibilityNodeInfo$AccessibilityAction',
+     'ACTION_SET_EXTENDED_SELECTION'),
+}
+
+
+def patch_field_get(line, stats):
+    m = FGET.match(line.rstrip('\n'))
+    if not m:
+        return None
+    indent, op, sz, reg, cls, fld, typ = m.groups()
+    if (cls, fld) not in FIELD_RULES:
+        return None
+    stats[('field', cls, fld)] = stats.get(('field', cls, fld), 0) + 1
+    if typ in ('J', 'D'):
+        return '%sconst-wide/16 %s, 0x0\n' % (indent, reg)
+    return '%sconst/4 %s, 0x0\n' % (indent, reg)
 MOVE_RESULT = re.compile(r'^\s*move-result(?:-object|-wide)?\s+([vp]\d+)\s*$')
 
 
@@ -127,6 +153,12 @@ def patch_file(path, rules, stats):
     changed = 0
     while i < len(lines):
         line = lines[i]
+        newf = patch_field_get(line, stats)
+        if newf is not None:
+            out.append(newf)
+            changed += 1
+            i += 1
+            continue
         m = INVOKE.match(line.rstrip('\n'))
         if m:
             indent, op, regs_s, cls, name, params, ret = m.groups()
@@ -198,9 +230,12 @@ def main():
             if c:
                 files += 1
                 total += c
-    print('patched %d call sites in %d files' % (total, files))
-    for (cls, name, desc), cnt in sorted(stats.items()):
-        print('  %-45s %-32s x%d' % (cls, name + desc, cnt))
+    print('patched %d sites in %d files' % (total, files))
+    for key, cnt in sorted(stats.items(), key=lambda kv: str(kv[0])):
+        if key[0] == 'field':
+            print('  %-45s FIELD %-28s x%d' % (key[1], key[2], cnt))
+        else:
+            print('  %-45s %-32s x%d' % (key[0], key[1] + key[2], cnt))
     if not total:
         print('WARNING: nothing matched - rules are stale?')
 
