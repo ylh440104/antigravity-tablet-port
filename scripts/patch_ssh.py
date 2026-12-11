@@ -1,36 +1,78 @@
 #!/usr/bin/env python3
-"""Two patches only. No setup-UI hacks.
+"""Final minimal patch set: exactly two changes, nothing else.
 
-Why: the real flow is
+Context (verified by dumping the real code):
 
-    dis.a() ordinal 1 -> djl.b()  -> bootVm coroutine
-    bootVm success    -> djl.m.d(Ldjc)          (completed -> main UI)
-    bootVm failure    -> "Failed to boot VM"
+    dis.a() ordinal 1 -> djl.b() -> bootVm coroutine (dlu)
+    bootVm reads the key pair via utils/SshKeyUtil (Ldld):
+        dlu:340  Ldld.a(ctx)   ensure keys exist
+        dlu:350  Ldld.c(ctx)   public key file
+        dlu:465  Ldld.b(ctx)   private key file -> FileInputStream
+    success -> bkg:1329  djl.m.d(Ldjc)          = completed -> main UI
+    failure -> "Failed to load SSH private key" -> "SSH key is null"
+               -> "Failed to boot VM"
 
-So if bootVm succeeds the wizard never appears at all. All previous attempts to
-force the wizard state (skip APP_DIRECTORY, auto-confirm, force e()) were
-overwriting that Ldjc with Ldje ("starting..."), which is exactly why the UI sat
-on a spinner doing nothing.
+So if bootVm succeeds, the setup wizard never shows up at all. Everything the
+wizard was blocked on was really just "key not readable".
 
-The only blocker inside bootVm is:
+1. Redirect the key location to /sdcard/agy. This is the one place the app can
+   both write and read without SAF: the key pair already exists there and its
+   public half is already in droid's authorized_keys on the Linux side.
+2. Downgrade MotionEvent.obtain(16 args) to the 14-arg overload that exists on
+   Android 13. The generic API backport replaced it with `null`, which breaks
+   touch dispatch (press ripple without onClick).
 
-    dlu:867  "Failed to load SSH private key"
-    dlu:950  "Cannot boot Terminal VM: SSH key is null"
-
-i.e. it cannot read the key pair. So:
-
-1. Keep the app's own key in its private dir (it can always read that) and just
-   PRINT the public key to logcat, so we can authorise it in the Linux side.
-2. Downgrade MotionEvent.obtain(16 args) to the 14-arg overload, which Android 13
-   has. The generic API backport had turned it into `null`, which breaks every
-   touch event (press ripple without onClick).
+No setup-state forcing, no observer nop, no startActivity nop: those all made
+things worse (they overwrote the real "completed" state with "starting...").
 """
 import os
 import re
 import sys
 
-ME16 = ('(JJII[Landroid/view/MotionEvent$PointerProperties;'
-        '[Landroid/view/MotionEvent$PointerCoords;IIFFIIIIII)Landroid/view/MotionEvent;')
+GETFILES = 'Landroid/content/Context;->getFilesDir()Ljava/io/File;'
+FILE_CTOR_OBJ = 'Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V'
+FILE_CTOR_STR = 'Ljava/io/File;-><init>(Ljava/lang/String;Ljava/lang/String;)V'
+KEYDIR = '/sdcard/agy'
+
+
+def patch_key_path(path):
+    with open(path, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    if not any(GETFILES in l for l in lines):
+        return 0
+    if not any(re.match(r'^\.class\b[^\n]*\bLdld;\s*$', l) for l in lines):
+        return 0
+    TARGETS = (r'\sb\(Landroid/content/Context;\)', r'\bc\(Landroid/content/Context;\)')
+    out = []
+    n = 0
+    pending_reg = None
+    inside = False
+    for line in lines:
+        s = line.strip()
+        if s.startswith('.method'):
+            inside = any(re.search(t, s) for t in TARGETS)
+        elif s == '.end method':
+            inside = False
+        if inside and GETFILES in line:
+            m = re.match(r'^(\s*)invoke-virtual\s+\{(\S+)\},\s+' + re.escape(GETFILES) + r'\s*$',
+                         line.rstrip('\n'))
+            if m:
+                pending_reg = m.group(2)
+                continue
+        if inside and pending_reg and re.match(
+                r'\s*move-result-object\s+%s\s*$' % re.escape(pending_reg), line.rstrip('\n')):
+            indent = re.match(r'(\s*)', line).group(1)
+            out.append('%sconst-string %s, "%s"\n' % (indent, pending_reg, KEYDIR))
+            pending_reg = None
+            n += 1
+            continue
+        if inside and FILE_CTOR_OBJ in line:
+            line = line.replace(FILE_CTOR_OBJ, FILE_CTOR_STR)
+        out.append(line)
+    if n:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.writelines(out)
+    return n
 
 
 def patch_motionevent_obtain(path):
@@ -58,47 +100,18 @@ def patch_motionevent_obtain(path):
     return n
 
 
-PUBKEY_ANCHOR = 'if-eqz p1, :cond_b'
-
-
-def patch_print_pubkey(path):
-    """bootVm already holds the public key string in p1 at this point; print it so
-    it can be read from logcat and authorised on the Linux side."""
-    with open(path, encoding='utf-8', errors='replace') as f:
-        lines = f.readlines()
-    if not any(l.strip() == PUBKEY_ANCHOR for l in lines):
-        return 0
-    if any('AGPORT-PUBKEY' in l for l in lines):
-        return 0
-    for i, l in enumerate(lines):
-        if l.strip() != PUBKEY_ANCHOR:
-            continue
-        indent = re.match(r'(\s*)', l).group(1)
-        lines[i:i] = [
-            indent + 'sget-object v7, Ljava/lang/System;->out:Ljava/io/PrintStream;\n',
-            '\n' + indent + 'const-string v9, "AGPORT-PUBKEY: "\n',
-            '\n' + indent + 'invoke-virtual {v7, v9}, Ljava/io/PrintStream;->print(Ljava/lang/String;)V\n',
-            '\n' + indent + 'invoke-virtual {v7, p1}, Ljava/io/PrintStream;->println(Ljava/lang/String;)V\n',
-            '\n',
-        ]
-        with open(path, 'w', encoding='utf-8') as f:
-            f.writelines(lines)
-        return 1
-    return 0
-
-
 def main():
     root = sys.argv[1]
-    me = pk = 0
+    kp = me = 0
     for dirpath, _, names in os.walk(root):
         for n in names:
             if not n.endswith('.smali'):
                 continue
             p = os.path.join(dirpath, n)
+            kp += patch_key_path(p)
             me += patch_motionevent_obtain(p)
-            pk += patch_print_pubkey(p)
+    print('ssh key -> %s          : %d site(s)' % (KEYDIR, kp))
     print('MotionEvent.obtain 16->14 args : %d site(s)' % me)
-    print('print ssh public key           : %d site(s)' % pk)
 
 
 if __name__ == '__main__':
