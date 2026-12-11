@@ -175,15 +175,22 @@ def patch_setup_completed(path):
     if not any(re.match(r'^\.class\b[^\n]*\bLdjl;\s*$', l) for l in lines):
         return 0
     key_idx = next(i for i, l in enumerate(lines) if SETUP_KEY in l)
-    for j in range(key_idx, max(-1, key_idx - 20), -1):
-        m = re.match(r'^(\s*)const/4\s+(p\d+|v\d+),\s*0x0\s*$', lines[j].rstrip('\n'))
+    # The register that carried 0x0 into getSharedPreferences() is ALSO reused as the
+    # default value for getBoolean(). Poking it early changes the *mode* to 1
+    # (MODE_WORLD_READABLE) which throws on modern Android. So: leave the mode alone
+    # and only force the default value, immediately before the getBoolean() call.
+    for j in range(key_idx, min(len(lines), key_idx + 15)):
+        m = re.match(r'^(\s*)invoke-interface\s+\{([^}]*)\},\s*Landroid/content/SharedPreferences;->getBoolean',
+                     lines[j].rstrip('\n'))
         if m:
-            lines[j] = '%sconst/4 %s, 0x1\n' % (m.group(1), m.group(2))
-            with open(path, 'w', encoding='utf-8') as f:
-                f.writelines(lines)
-            return 1
-        if '.method' in lines[j]:
-            break
+            indent, regs = m.groups()
+            regs_list = [r.strip() for r in regs.split(',')]
+            if len(regs_list) >= 3:
+                default_reg = regs_list[2]
+                lines.insert(j, '%sconst/4 %s, 0x1\n' % (indent, default_reg))
+                with open(path, 'w', encoding='utf-8') as f:
+                    f.writelines(lines)
+                return 1
     return 0
 
 
