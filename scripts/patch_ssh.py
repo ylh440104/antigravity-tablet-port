@@ -261,6 +261,32 @@ def patch_djl_initial_state(path):
     return 1
 
 
+def patch_djl_state_init(path):
+    """Pick the "already completed" state object for the initial StateFlow.
+
+    SetupViewModel.<init>:
+        if (n) Ldjc.a          # completed
+        else   Ldjg.a          # <- the 4-step wizard that shows App directory
+        djl.m = MutableStateFlow(that)
+
+    `n` is final, so instead of touching it we simply make the "else" branch
+    produce Ldjc as well. The wizard then never exists in the first place.
+    """
+    with open(path, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    if not any(re.match(r'^\.class\b[^\n]*\bLdjl;\s*$', l) for l in lines):
+        return 0
+    changed = 0
+    for i, l in enumerate(lines):
+        if l.strip() == 'sget-object p2, Ldjg;->a:Ldjg;':
+            lines[i] = '    sget-object p2, Ldjc;->a:Ldjc;\n'
+            changed += 1
+    if changed:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.writelines(lines)
+    return changed
+
+
 def patch_djl_step_source(path):
     """The single place that selects the APP_DIRECTORY step.
 
@@ -420,7 +446,7 @@ def patch_observer(path):
 
 def main():
     root = sys.argv[1]
-    kp = ob = st = ni = sc = ss = wh = ds = st2 = 0
+    kp = ob = st = ni = sc = ss = wh = ds = st2 = si = 0
     for dirpath, _, names in os.walk(root):
         for n in names:
             if not n.endswith('.smali'):
@@ -432,6 +458,7 @@ def main():
             ss += patch_setup_step(p)
             wh += patch_workspace_h(p)
             st2 += patch_djl_step_source(p)
+            si += patch_djl_state_init(p)
     print('key path -> %s : %d site(s)' % (KEYDIR, kp))
     print('registerContentObserver nop-ed   : %d site(s)' % ob)
     print('Terminal-app startActivity nop-ed: %d site(s)' % st)
@@ -440,6 +467,7 @@ def main():
     print('setup step2 -> auto confirm        : %d site(s)' % ss)
     print('workspace h() -> always true       : %d site(s)' % wh)
     print('APP_DIRECTORY branch neutralised  : %d site(s)' % st2)
+    print('initial StateFlow -> completed     : %d site(s)' % si)
     if not kp:
         print('WARNING: SshKeyUtil getFilesDir not found')
     if not ob:
