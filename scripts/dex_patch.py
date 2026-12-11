@@ -39,7 +39,7 @@ RULES = [
 ]
 
 INVOKE = re.compile(r'^(\s*)invoke-(virtual|virtual/range|interface|interface/range|static|static/range|direct|direct/range)\s+\{([^}]*)\},\s+L([\w/$]+);->([\w$<>]+)\((.*?)\)(\S+)\s*$')
-MOVE_RESULT = re.compile(r'^\s*move-result(?:-object|-wide)?\s+(v\d+)\s*$')
+MOVE_RESULT = re.compile(r'^\s*move-result(?:-object|-wide)?\s+([vp]\d+)\s*$')
 
 
 def regs_of(s):
