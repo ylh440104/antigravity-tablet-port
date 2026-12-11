@@ -76,6 +76,25 @@ RULES = [
      '(I)Ljava/util/List;', 'const'),
     ('android/view/accessibility/AccessibilityWindowInfo', 'getBoundingRectsIgnoringVisibility',
      '(I)Ljava/util/List;', 'const'),
+
+    # --- wildcard rules: same new API reachable through sibling framework classes ---
+    ('*', 'setAccessibilityDataSensitive', '(Z)V', 'void'),
+    ('*', 'isAccessibilityDataSensitive', '()Z', 'const'),
+    ('*', 'isRequestFromAccessibilityTool', '()Z', 'const'),
+    ('*', 'setTextChangeTypes', '(I)V', 'void'),
+    ('*', 'getTextChangeTypes', '()I', 'const'),
+    ('*', 'setUseBoundsForWidth', '(Z)Landroid/text/StaticLayout$Builder;', 'self'),
+    ('*', 'setFrameContentVelocity', '(F)V', 'void'),
+    ('*', 'setRequestedFrameRate', '(F)V', 'void'),
+    ('*', 'setLineHeight', '(IF)V', 'void'),
+    ('*', 'registerCalledFromWrongThreadListener',
+     '(Landroid/view/View$CalledFromWrongThreadListener;)V', 'void'),
+    ('*', 'dispatchOnScrollChanged', '()V', 'void'),
+    ('*', 'systemOverlays', '()I', 'const'),
+    ('*', 'isTransitioningToPip', '()Z', 'const'),
+    ('*', 'setAllowPassThroughOnTouchOutside', '(Z)V', 'void'),
+    ('*', 'setExtraRenderingInfo',
+     '(Landroid/view/accessibility/AccessibilityNodeInfo$ExtraRenderingInfo;)V', 'void'),
 ]
 
 INVOKE = re.compile(r'^(\s*)invoke-(virtual|virtual/range|interface|interface/range|static|static/range|direct|direct/range)\s+\{([^}]*)\},\s+L([\w/$]+);->([\w$<>]+)\((.*?)\)(\S+)\s*$')
@@ -112,7 +131,7 @@ def patch_file(path, rules, stats):
         if m:
             indent, op, regs_s, cls, name, params, ret = m.groups()
             key = (cls, name, '(' + params + ')' + ret)
-            strategy = rules.get(key)
+            strategy = rules.get(key) or rules.get(('*', name, '(' + params + ')' + ret))
             if strategy:
                 regs = regs_of(regs_s)
                 res_line = None
