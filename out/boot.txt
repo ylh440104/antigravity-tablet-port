@@ -1,0 +1,365 @@
+=== djl.b() full ===
+.method public final b()V
+    .locals 4
+
+    .line 1
+    invoke-static {p0}, Lcnr;->a(Lcnq;)Lggu;
+
+    .line 2
+    .line 3
+    .line 4
+    move-result-object v0
+
+    .line 5
+    new-instance v1, Lbkg;
+
+    .line 6
+    .line 7
+    const/16 v2, 0x12
+
+    .line 8
+    .line 9
+    const/4 v3, 0x0
+
+    .line 10
+    invoke-direct {v1, p0, v3, v2, v3}, Lbkg;-><init>(Ldjl;Lgaq;I[B)V
+
+    .line 11
+    .line 12
+    .line 13
+    const/4 p0, 0x3
+
+    .line 14
+    const/4 v2, 0x0
+
+    .line 15
+    invoke-static {v0, v3, v2, v1, p0}, Lgeb;->t(Lggu;Lgau;ILgcw;I)Lgia;
+
+    .line 16
+    .line 17
+    .line 18
+    return-void
+.end method
+
+=== bkg: 1200-1500 (boot coroutine) ===
+    .line 30
+    const-wide/16 v1, 0x5dc
+
+    .line 31
+    .line 32
+    sget-object p1, Lgfq;->c:Lgfq;
+
+    .line 33
+    .line 34
+    invoke-static {v1, v2, p1}, Lgdp;->d(JLgfq;)J
+
+    .line 35
+    .line 36
+    .line 37
+    move-result-wide v1
+
+    .line 38
+    iput v3, p0, Lbkg;->a:I
+
+    .line 39
+    .line 40
+    invoke-static {v1, v2, p0}, Lgdq;->F(JLgaq;)Ljava/lang/Object;
+
+    .line 41
+    .line 42
+    .line 43
+    move-result-object p1
+
+    .line 44
+    if-eq p1, v0, :cond_18
+
+    .line 45
+    .line 46
+    :cond_0
+    iget-object p0, p0, Lbkg;->b:Ljava/lang/Object;
+
+    .line 47
+    .line 48
+    sget-wide v0, Ldjp;->a:J
+
+    .line 49
+    .line 50
+    sget-object p1, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
+
+    .line 51
+    .line 52
+    invoke-interface {p0, p1}, Lase;->b(Ljava/lang/Object;)V
+
+    .line 53
+    .line 54
+    .line 55
+    sget-object p1, Lfyz;->a:Lfyz;
+
+    .line 56
+    .line 57
+    return-object p1
+
+    .line 58
+    :pswitch_1
+    sget-object v0, Lgax;->a:Lgax;
+
+    .line 59
+    .line 60
+    iget v4, p0, Lbkg;->a:I
+
+    .line 61
+    .line 62
+    const-string v5, "bootVm$<anonymous>"
+
+    .line 63
+    .line 64
+    const-string v6, "com/google/android/apps/antigravity/screens/setup/SetupViewModel"
+
+    .line 65
+    .line 66
+    const-string v7, "SetupViewModel.kt"
+
+    .line 67
+    .line 68
+    if-eqz v4, :cond_2
+
+    .line 69
+    .line 70
+    if-eq v4, v3, :cond_1
+
+    .line 71
+    .line 72
+    :try_start_0
+    invoke-static {p1}, Levy;->M(Ljava/lang/Object;)V
+
+    .line 73
+    .line 74
+    .line 75
+    goto/16 :goto_1
+
+    .line 76
+    .line 77
+    :cond_1
+    invoke-static {p1}, Levy;->M(Ljava/lang/Object;)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    .line 78
+    .line 79
+    .line 80
+    goto :goto_0
+
+    .line 81
+    :cond_2
+    invoke-static {p1}, Levy;->M(Ljava/lang/Object;)V
+
+    .line 82
+    .line 83
+    .line 84
+    iget-object p1, p0, Lbkg;->b:Ljava/lang/Object;
+
+    .line 85
+    .line 86
+    sget-object v4, Ldjc;->a:Ldjc;
+
+    .line 87
+    .line 88
+    move-object v8, p1
+
+    .line 89
+    check-cast v8, Ldjl;
+
+    .line 90
+    .line 91
+    iget-object v8, v8, Ldjl;->m:Lgml;
+
+    .line 92
+    .line 93
+    invoke-virtual {v8, v4}, Lgml;->d(Ljava/lang/Object;)V
+
+    .line 94
+    .line 95
+    .line 96
+    :try_start_1
+    move-object v4, p1
+
+    .line 97
+    check-cast v4, Ldjl;
+
+    .line 98
+    .line 99
+    iget-object v4, v4, Ldjl;->c:Lggr;
+
+    .line 100
+    .line 101
+    new-instance v8, Lbkg;
+
+    .line 102
+    .line 103
+    check-cast p1, Ldjl;
+
+    .line 104
+    .line 105
+    const/16 v9, 0x11
+
+    .line 106
+    .line 107
+    invoke-direct {v8, p1, v1, v9}, Lbkg;-><init>(Ldjl;Lgaq;I)V
+
+    .line 108
+    .line 109
+    .line 110
+    iput v3, p0, Lbkg;->a:I
+
+    .line 111
+    .line 112
+    invoke-static {v4, v8, p0}, Lgeb;->r(Lgau;Lgcw;Lgaq;)Ljava/lang/Object;
+
+    .line 113
+    .line 114
+    .line 115
+    move-result-object p1
+
+    .line 116
+    if-eq p1, v0, :cond_18
+
+    .line 117
+    .line 118
+    :goto_0
+    check-cast p1, Ljava/lang/Boolean;
+
+    .line 119
+    .line 120
+    invoke-virtual {p1}, Ljava/lang/Boolean;->booleanValue()Z
+
+    .line 121
+    .line 122
+    .line 123
+    move-result p1
+
+    .line 124
+    if-eqz p1, :cond_3
+
+    .line 125
+    .line 126
+    iget-object p1, p0, Lbkg;->b:Ljava/lang/Object;
+
+    .line 127
+    .line 128
+    iput v2, p0, Lbkg;->a:I
+
+    .line 129
+    .line 130
+    check-cast p1, Ldjl;
+
+    .line 131
+    .line 132
+    invoke-virtual {p1, p0}, Ldjl;->a(Lgaq;)Ljava/lang/Object;
+
+    .line 133
+    .line 134
+    .line 135
+    move-result-object p0
+
+    .line 136
+    if-ne p0, v0, :cond_4
+
+    .line 137
+    .line 138
+    goto/16 :goto_7
+
+    .line 139
+    .line 140
+    :cond_3
+    sget-object p1, Ldjl;->a:Lffq;
+
+    .line 141
+    .line 142
+    invoke-virtual {p1}, Lffg;->c()Lfge;
+
+    .line 143
+    .line 144
+    .line 145
+    move-result-object p1
+
+    .line 146
+    const/16 v0, 0x68
+
+    .line 147
+    .line 148
+    invoke-interface {p1, v6, v5, v0, v7}, Lfge;->h(Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;)Lfge;
+
+    .line 149
+    .line 150
+    .line 151
+    move-result-object p1
+
+    .line 152
+    check-cast p1, Lffn;
+
+    .line 153
+    .line 154
+    const-string v0, "Failed to boot VM"
+
+    .line 155
+    .line 156
+    invoke-interface {p1, v0}, Lffn;->p(Ljava/lang/String;)V
+
+    .line 157
+    .line 158
+    .line 159
+    iget-object p1, p0, Lbkg;->b:Ljava/lang/Object;
+
+    .line 160
+    .line 161
+    check-cast p1, Ldjl;
+
+    .line 162
+    .line 163
+    iget-object p1, p1, Ldjl;->m:Lgml;
+
+    .line 164
+    .line 165
+    new-instance v0, Ldjh;
+
+    .line 166
+    .line 167
+    invoke-direct {v0, v1}, Ldjh;-><init>(Ljava/lang/String;)V
+
+    .line 168
+    .line 169
+    .line 170
+    invoke-virtual {p1, v0}, Lgml;->d(Ljava/lang/Object;)V
+    :try_end_1
+    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_0
+
+    .line 171
+    .line 172
+    .line 173
+    goto :goto_1
+
+    .line 174
+    :catch_0
+    move-exception p1
+
+    .line 175
+
+=== every Failed to boot VM / Failed string ===
+dec/smali_classes2/dep.smali:1554:    const-string v2, "Failed to start LocalLoopbackProxy"
+dec/smali_classes2/dep.smali:1708:    const-string v3, "Failed to start LightweightHttpServer on port %d"
+dec/smali_classes2/dep.smali:3645:    const-string v1, "Failed to start server process"
+dec/smali_classes2/dln.smali:395:    const-string v6, "Failed to start SSH command execution"
+dec/smali_classes2/drs.smali:74:    const-string p2, "Failed to start resolution intent."
+dec/smali_classes2/drs.smali:78:    const-string v0, "Failed to start resolution intent. This may occur when resolving Google Play services connection issues on emulators with Google APIs but not Google Play Store."
+dec/smali_classes2/dcn.smali:1156:    const-string p1, "Failed to start SSH Proxy server"
+dec/smali_classes2/dlu.smali:950:    const-string v1, "Cannot boot Terminal VM: SSH key is null"
+dec/smali_classes2/dlu.smali:1404:    const-string v3, "Failed to start SSH Proxy server"
+dec/smali_classes2/dlu.smali:1437:    const-string v2, "Cannot boot Terminal VM: failed to start SSH proxy"
+dec/smali_classes2/dif.smali:96:    const-string p1, "Failed to start Play in-app update flow"
+dec/smali_classes2/dme.smali:3228:    const-string v1, "Cannot boot Terminal VM: setup script FileProvider URI is null"
+dec/smali_classes2/dme.smali:3346:    const-string v1, "Cannot boot Terminal VM: intentLauncher was not set within timeout"
+dec/smali_classes2/dme.smali:3610:    const-string v1, "Cannot boot Terminal VM: Terminal VM did not start within timeout"
+dec/smali_classes2/deh.smali:635:    const-string v0, "Failed to start floating window service after %d attempts"
+dec/smali_classes2/ffw.smali:973:    const-string p2, "Failed to start SSH command execution [id=%d]"
+dec/smali_classes2/dex.smali:259:    const-string v0, "Failed to start browser Activity"
+dec/smali/bkg.smali:1457:    const-string v0, "Failed to boot VM"
