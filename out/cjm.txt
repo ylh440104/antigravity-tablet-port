@@ -1,0 +1,46 @@
+=== cjm method h() ===
+.method public static h()Landroid/net/Uri;
+    .locals 2
+
+    .line 1
+    const-string v0, "com.android.externalstorage.documents"
+
+    .line 2
+    .line 3
+    const-string v1, "primary:Documents"
+
+    .line 4
+    .line 5
+    invoke-static {v0, v1}, Landroid/provider/DocumentsContract;->buildDocumentUri(Ljava/lang/String;Ljava/lang/String;)Landroid/net/Uri;
+
+    .line 6
+    .line 7
+    .line 8
+    move-result-object v0
+
+    .line 9
+    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    .line 10
+    .line 11
+    .line 12
+    return-object v0
+.end method
+
+=== all methods of cjm containing Uri ===
+7:.method public constructor <init>()V
+19:.method static a(I)I
+231:.method public static e(Landroid/window/BackEvent;)Lcou;
+287:.method public static f(Lase;)Ldgg;
+306:.method public static g(Ljava/util/List;Lgch;Lgcs;Laqg;I)V
+1760:.method public static h()Landroid/net/Uri;
+1788:.method public static i(Lbca;Lgcw;Laqg;I)V
+1981:.method public static j(Lbca;Laqg;I)V
+2460:.method public b()I
+2470:.method public c(I)V
+2480:.method public d(I)I
+
+=== where Documents is built ===
+1764:    const-string v0, "com.android.externalstorage.documents"
+1768:    const-string v1, "primary:Documents"
+1772:    invoke-static {v0, v1}, Landroid/provider/DocumentsContract;->buildDocumentUri(Ljava/lang/String;Ljava/lang/String;)Landroid/net/Uri;
