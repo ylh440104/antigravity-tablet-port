@@ -1,0 +1,59 @@
+name: setupvm
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: fetch + decode
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk > /dev/null
+
+      - name: locate SetupViewModel and the confirm flow
+        run: |
+          cd work
+          : > svm.txt
+          echo '=== files mentioning SetupViewModel ===' >> svm.txt
+          grep -rln --include='*.smali' 'SetupViewModel' dec >> svm.txt
+          echo >> svm.txt
+          echo '=== files mentioning app directory prefs keys ===' >> svm.txt
+          grep -rn --include='*.smali' -E 'app_directory|appDirectory|agY_dir|setup_complete|hasCompletedSetup|onboarding' dec | head -30 >> svm.txt
+          echo >> svm.txt
+          echo '=== SharedPreferences keys used broadly ===' >> svm.txt
+          grep -rho --include='*.smali' -E 'const-string [vp][0-9]+, "[a-zA-Z_]{3,40}"' dec | \
+            sed -E 's/.*"(.*)"/\1/' | sort | uniq -c | sort -rn | head -40 >> svm.txt
+          cat svm.txt
+
+      - name: dump the setup classes
+        run: |
+          cd work
+          rm -rf sv && mkdir -p sv
+          for f in $(grep -rl --include='*.smali' -E 'SetupViewModel|Failed to boot VM|App directory' dec 2>/dev/null); do
+            rel=$(echo "$f" | sed 's|^dec/||' | tr '/' '_')
+            cp "$f" "sv/$rel"
+          done
+          ls sv | head -20
+          du -sh sv
+
+      - name: publish
+        run: |
+          rm -rf out/sv && mkdir -p out/sv
+          cp -r work/sv/* out/sv/ 2>/dev/null || true
+          cp work/svm.txt out/svm.txt
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add out || true
+          git commit -m "setupvm" || echo nothing
+          git push || echo push-failed
