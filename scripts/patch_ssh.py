@@ -252,8 +252,6 @@ def main():
             uri += patch_workspace_uri(p)
             hh += patch_workspace_h(p)
             dw += patch_default_workspace(p)
-            tr += patch_trace_confirm(p)
-            tr += patch_trace_h(p)
             ac += patch_auto_confirm(p)
     print('ssh key -> %s          : %d site(s)' % (KEYDIR, kp))
     print('workspace uri pinned        : %d site(s)' % uri)
