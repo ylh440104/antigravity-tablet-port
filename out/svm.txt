@@ -1,0 +1,49 @@
+=== files mentioning SetupViewModel ===
+dec/smali_classes2/djl.smali
+dec/smali/bkg.smali
+
+=== files mentioning app directory prefs keys ===
+dec/smali_classes2/dis.smali:234:    const-string v0, "setup_completed"
+dec/smali_classes2/djl.smali:110:    const-string p2, "setup_completed"
+
+=== SharedPreferences keys used broadly ===
+     31 INTEGER
+     28 null
+     19 TEXT
+     14 RecyclerView
+     12 state
+     12 CASCADE
+      9 type
+      9 root
+      9 offset
+      9 generation
+      9 WorkSpec
+      9 GooglePlayServicesUtil
+      9 GoogleApiManager
+      9 GmsClient
+      8 unexpected
+      8 robolectric
+      8 last_enqueue_time
+      8 Invalid
+      7 worker_class_name
+      7 work_spec_id
+      7 trigger_max_content_delay
+      7 trigger_content_update_delay
+      7 trace_tag
+      7 stop_reason
+      7 schedule_requested_at
+      7 run_in_foreground
+      7 run_attempt_count
+      7 requires_storage_not_low
+      7 requires_device_idle
+      7 requires_charging
+      7 requires_battery_not_low
+      7 required_network_type
+      7 required_network_request
+      7 period_count
+      7 package_name
+      7 output
+      7 out_of_quota_policy
+      7 next_schedule_time_override_generation
+      7 next_schedule_time_override
+      7 minimum_retention_duration
