@@ -86,22 +86,27 @@ def patch_file(path, rules, stats):
                 if strategy == 'void':
                     stats[key] = stats.get(key, 0) + 1
                     changed += 1
+                    out.append('%snop\n' % indent)
                     i += 1
                     continue
                 if res_line is None:
-                    # no move-result: nothing to rewire, just drop the call
+                    # no move-result: nothing to rewire, just neutralise the call
                     stats[key] = stats.get(key, 0) + 1
                     changed += 1
+                    out.append('%snop\n' % indent)
                     i += 1
                     continue
                 res = MOVE_RESULT.match(lines[res_line]).group(1)
-                keep = [ln for ln in lines[i + 1:res_line] if ln.strip() != '']
-                out.extend(keep)
+                # nop keeps code addresses/try ranges intact so the verifier stays happy
+                out.append('%snop\n' % indent)
+                out.extend(lines[i + 1:res_line])
                 if strategy == 'self':
                     src = regs[0]
                     if src != res:
                         opc = 'move-object/from16' if int(res[1:]) > 255 or int(src[1:]) > 255 else 'move-object'
                         out.append('%s%s %s, %s\n' % (indent, opc, res, src))
+                    else:
+                        out.append('%snop\n' % indent)
                 elif strategy == 'constfloat':
                     out.append('%sconst/4 %s, 0x0\n' % (indent, res))
                     out.append('%sint-to-float %s, %s\n' % (indent, res, res))
