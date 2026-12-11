@@ -94,6 +94,13 @@ def patch_auto_confirm(path):
                 ins = j + 1
                 break
         lines[ins:ins] = [
+            '\n    iget-object v0, p0, Ldjl;->l:Landroid/net/Uri;\n',
+            '\n    if-nez v0, :agport_ok\n',
+            '\n    const-string v0, "file:///sdcard/agy"\n',
+            '\n    invoke-static {v0}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;\n',
+            '\n    move-result-object v0\n',
+            '\n    iput-object v0, p0, Ldjl;->l:Landroid/net/Uri;\n',
+            '\n    :agport_ok\n',
             '\n    invoke-virtual {p0}, Ldjl;->e()V\n',
         ]
         with open(path, 'w', encoding='utf-8') as f:
