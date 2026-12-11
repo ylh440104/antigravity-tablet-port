@@ -89,10 +89,9 @@ def patch_motionevent_obtain(path):
     """
     with open(path, encoding='utf-8', errors='replace') as f:
         lines = f.readlines()
-    if not any(ME16 in l for l in lines):
-        return 0
-    pat = re.compile(r'^(\s*)invoke-static/range\s+\{(v\d+)\s*\.\.\s*(v\d+)\},\s*'
-                     r'Landroid/view/MotionEvent;->obtain\(' + re.escape(ME16) + r'\)\s*$')
+    pat = re.compile(
+        r'^(\s*)invoke-static/range\s+\{(v\d+)\s*\.\.\s*(v\d+)\},\s*'
+        r'Landroid/view/MotionEvent;->obtain\((.*)IIFFIIIIII\)Landroid/view/MotionEvent;\s*$')
     out = []
     n = 0
     for line in lines:
@@ -100,11 +99,11 @@ def patch_motionevent_obtain(path):
         if not m:
             out.append(line)
             continue
-        indent, lo, hi = m.groups()
+        indent, lo, hi, body = m.groups()
         # drop the last two register slots (displayId, classification)
         last = int(hi[1:]) - 2
-        out.append('%sinvoke-static/range {%s .. v%d}, Landroid/view/MotionEvent;->obtain(%s)\n'
-                   % (indent, lo, last, ME14))
+        out.append('%sinvoke-static/range {%s .. v%d}, Landroid/view/MotionEvent;->obtain(%sIIFFIIII)Landroid/view/MotionEvent;\n'
+                   % (indent, lo, last, body))
         n += 1
     if n:
         with open(path, 'w', encoding='utf-8') as f:
