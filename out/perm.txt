@@ -1,0 +1,7 @@
+163:    <string name="terminal_permission_required_title">Terminal App Permission Required</string>
+
+SNAME=terminal_permission_required_title
+
+ID=0x7f110185
+full/smali_classes2/dgj.smali:57:    const v4, 0x7f110185
+--- fallback: grep smali for nearby UI strings ---
