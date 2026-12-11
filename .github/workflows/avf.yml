@@ -1,0 +1,60 @@
+name: avf
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  avf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: fetch + decode
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk > /dev/null
+
+      - name: find dcr implementations and dld
+        run: |
+          cd work
+          : > avf.txt
+          echo '=== classes implementing Ldcr; ===' >> avf.txt
+          grep -rln --include='*.smali' -E '^\.implements Ldcr;' dec >> avf.txt
+          echo >> avf.txt
+          echo '=== who constructs Ldld / calls Ldld;->a / c ===' >> avf.txt
+          grep -rn --include='*.smali' -E 'Ldld;->[ac]\(' dec >> avf.txt
+          echo >> avf.txt
+          echo '=== dld class body (fields/methods) ===' >> avf.txt
+          for f in $(grep -rl --include='*.smali' -E '^\.class.*Ldld;' dec); do
+            echo "--- $f" >> avf.txt
+            grep -E '^\.method|^\.field' "$f" >> avf.txt
+          done
+          cat avf.txt
+
+      - name: dump dld + dcr impls
+        run: |
+          cd work
+          rm -rf av && mkdir -p av
+          for f in $(grep -rl --include='*.smali' -E '^\.class.*Ldld;|^\.implements Ldcr;' dec); do
+            rel=$(echo "$f" | sed 's|^dec/||' | tr '/' '_')
+            cp "$f" "av/$rel"
+          done
+          ls -l av | head -15
+
+      - name: publish
+        run: |
+          rm -rf out/avf && mkdir -p out/avf
+          cp -r work/av/* out/avf/ 2>/dev/null || true
+          cp work/avf.txt out/avf.txt 2>/dev/null || true
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add out || true
+          git commit -m "avf: dcr impls + dld" || echo nothing
+          git push || echo push-failed
