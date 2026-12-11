@@ -8,7 +8,7 @@ on:
         default: '33'
         required: true
       merge_abi:
-        description: 'merge arm64-v8a native libs from config.arm64_v8a.apk'
+        description: 'merge arm64-v8a native libs from the abi split'
         type: boolean
         default: true
 
@@ -18,7 +18,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -28,21 +28,35 @@ jobs:
         run: |
           mkdir -p work/src
           gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
-          ls -l work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
 
-      - name: unzip xapk
+      - name: get apktool
         run: |
           cd work
-          python3 - <<'PY'
-          import os, zipfile
-          zipfile.ZipFile('input.xapk').extractall('src')
-          print(sorted(os.listdir('src'))[:10], '...', len(os.listdir('src')), 'entries')
-          PY
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          java -jar apktool.jar --version
 
-      - name: patch AndroidManifest.xml (byte level, no recompile)
+      - name: decode dex only (resources kept untouched)
         run: |
           cd work
-          python3 ../scripts/patch_manifest.py src/com.google.android.apps.antigravity.apk "${{ inputs.min_sdk }}" patched-AndroidManifest.xml
+          java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk > /dev/null
+          du -sh dec/smali* | tail -3
+
+      - name: patch smali (API backport stubs)
+        run: |
+          cd work
+          python3 ../scripts/dex_patch.py dec | tee patch_report.txt
+
+      - name: rebuild dex
+        run: |
+          cd work
+          java -jar apktool.jar b -f --no-res -o rebuilt.apk dec 2>&1 | tail -3
+          ls -l rebuilt.apk
+
+      - name: patch AndroidManifest.xml (byte level)
+        run: |
+          cd work
+          python3 ../scripts/patch_manifest.py rebuilt.apk "${{ inputs.min_sdk }}" patched-AndroidManifest.xml
 
       - name: repack monolithic apk
         run: |
@@ -50,8 +64,10 @@ jobs:
           LIBARG=""
           if [ "${{ inputs.merge_abi }}" = "true" ]; then LIBARG="--libs src/config.arm64_v8a.apk"; fi
           python3 ../scripts/repack.py \
-            --base src/com.google.android.apps.antigravity.apk \
+            --base rebuilt.apk \
             --manifest patched-AndroidManifest.xml \
+            --copy-from src/com.google.android.apps.antigravity.apk \
+            --copy-names stamp-cert-sha256 \
             $LIBARG \
             --out unsigned.apk
 
@@ -67,16 +83,16 @@ jobs:
             -dname "CN=AntigravityTabletPort" >/dev/null 2>&1
           "$BT/apksigner" sign --ks ks.jks --ks-pass pass:android --key-pass pass:android \
             --out Antigravity-ported.apk aligned.apk
-          "$BT/apksigner" verify --print-certs Antigravity-ported.apk | head -4
-          echo '--- badging ---'
-          "$BT/aapt2" dump badging Antigravity-ported.apk 2>/dev/null | head -6 || true
-          echo '--- manifest dump ---'
-          python3 ../scripts/axml_dump.py Antigravity-ported.apk | head -16
+          "$BT/apksigner" verify --print-certs Antigravity-ported.apk | head -3
+          "$BT/aapt2" dump badging Antigravity-ported.apk 2>/dev/null | head -3 || true
+          python3 ../scripts/axml_dump.py Antigravity-ported.apk | head -2
           ls -l Antigravity-ported.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: antigravity-ported-sdk${{ inputs.min_sdk }}
-          path: work/Antigravity-ported.apk
+          path: |
+            work/Antigravity-ported.apk
+            work/patch_report.txt
           compression-level: 0
           retention-days: 7
