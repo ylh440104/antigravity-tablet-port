@@ -218,6 +218,53 @@ def patch_setup_completed(path):
     return changed
 
 
+WORKSPACE_H = '.method public final h(Landroid/net/Uri;)Z'
+
+
+def patch_workspace_h(path):
+    """WorkspaceManagerImpl.h(Uri) is the gate SetupViewModel.e() checks before it
+    will finish setup:
+
+        if (this.l == null)              -> fail
+        if (!this.e.h(this.l))           -> "Failed to save workspace configuration"
+        ... mark setup_completed, state=DONE
+
+    The real h() resolves the Uri to a physical path (SAF tree uri) and takes a
+    persistable permission; a plain file:// dir fails that, which is why setup can
+    never finish here. Always returning true lets it proceed.
+    """
+    with open(path, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    if not any(l.strip() == WORKSPACE_H for l in lines):
+        return 0
+    if not any(re.match(r'^\.class\b[^\n]*\bLdmm;\s*$', l) for l in lines):
+        return 0
+    out = []
+    i = 0
+    n = 0
+    while i < len(lines):
+        if lines[i].strip() == WORKSPACE_H:
+            j = i
+            while j < len(lines) and lines[j].strip() != '.end method':
+                j += 1
+            out.append(WORKSPACE_H + '\n')
+            out.append('    .locals 1\n')
+            out.append('\n')
+            out.append('    const/4 v0, 0x1\n')
+            out.append('\n')
+            out.append('    return v0\n')
+            out.append('.end method\n')
+            i = j + 1
+            n += 1
+            continue
+        out.append(lines[i])
+        i += 1
+    if n:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.writelines(out)
+    return n
+
+
 def patch_setup_step(path):
     """Skip the "Select folder" step of the setup wizard.
 
@@ -286,7 +333,7 @@ def patch_observer(path):
 
 def main():
     root = sys.argv[1]
-    kp = ob = st = ni = sc = ss = 0
+    kp = ob = st = ni = sc = ss = wh = 0
     for dirpath, _, names in os.walk(root):
         for n in names:
             if not n.endswith('.smali'):
@@ -297,12 +344,14 @@ def main():
             st += patch_start_terminal(p)
             sc += patch_setup_completed(p)
             ss += patch_setup_step(p)
+            wh += patch_workspace_h(p)
     print('key path -> %s : %d site(s)' % (KEYDIR, kp))
     print('registerContentObserver nop-ed   : %d site(s)' % ob)
     print('Terminal-app startActivity nop-ed: %d site(s)' % st)
     print('Terminal Intent builders -> null  : %d method(s)' % ni)
     print('onboarding skipped (setup_completed): %d site(s)' % sc)
     print('setup step2 -> auto confirm        : %d site(s)' % ss)
+    print('workspace h() -> always true       : %d site(s)' % wh)
     if not kp:
         print('WARNING: SshKeyUtil getFilesDir not found')
     if not ob:
