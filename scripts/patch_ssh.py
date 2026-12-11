@@ -115,6 +115,49 @@ def patch_auto_confirm(path):
     return 0
 
 
+def patch_force_confirm_success(path):
+    """Force SetupViewModel.e() down its success path.
+
+    Confirmed by logging: djl.a() -> djl.e() does run, but the UI stays on the
+    "Confirm" step, i.e. e() took its failure branch:
+
+        l = this.l
+        if (l == null) goto cond_1              <- fail
+        if (!this.e.h(l)) goto cond_1           <- fail
+        ... success: set g/i/j/k + state ...
+
+    e.h() is already patched to return true, so the only remaining way to fail is
+    the null-Uri jump. We simply drop both conditional jumps so execution always
+    falls through into the success block. This is local to e().
+    """
+    with open(path, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    if not any(re.match(r'^\.class\b[^\n]*\bLdjl;\s*$', l) for l in lines):
+        return 0
+    target = '.method public final e()V'
+    start = None
+    for i, l in enumerate(lines):
+        if l.strip() == target:
+            start = i
+            break
+    if start is None:
+        return 0
+    end = start
+    while end < len(lines) and lines[end].strip() != '.end method':
+        end += 1
+    changed = 0
+    for j in range(start, end):
+        s = lines[j].strip()
+        if s in ('if-eqz v0, :cond_1', 'if-eqz v0, :cond_1 '):
+            indent = re.match(r'(\s*)', lines[j]).group(1)
+            lines[j] = '%snop\n' % indent
+            changed += 1
+    if changed:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.writelines(lines)
+    return changed
+
+
 def patch_trace_confirm(path):
     """Instrumentation only: log at the top of SetupViewModel.e() so we can tell
     whether the Confirm tap actually reaches onWorkspaceConfirmed()."""
@@ -255,7 +298,7 @@ def patch_workspace_h(path):
 
 def main():
     root = sys.argv[1]
-    kp = uri = hh = dw = tr = ac = 0
+    kp = uri = hh = dw = tr = ac = fc = 0
     for dirpath, _, names in os.walk(root):
         for n in names:
             if not n.endswith('.smali'):
@@ -266,12 +309,14 @@ def main():
             hh += patch_workspace_h(p)
             dw += patch_default_workspace(p)
             ac += patch_auto_confirm(p)
+            fc += patch_force_confirm_success(p)
     print('ssh key -> %s          : %d site(s)' % (KEYDIR, kp))
     print('workspace uri pinned        : %d site(s)' % uri)
     print('workspace h() -> true       : %d site(s)' % hh)
     print('default workspace -> primary:agy : %d site(s)' % dw)
     print('trace hooks installed            : %d site(s)' % tr)
     print('auto-confirm hook                : %d site(s)' % ac)
+    print('force e() success                : %d site(s)' % fc)
 
 
 if __name__ == '__main__':
