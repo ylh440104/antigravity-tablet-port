@@ -26,58 +26,55 @@ jobs:
           cd work
           curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
           java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk > /dev/null
-          echo "smali files:"; find dec -name '*.smali' | wc -l
+          find dec -name '*.smali' | wc -l
 
-      - name: locate VM manager / SSH client / LS launcher
+      - name: resolve the real call chain (find who calls connect/exec)
         run: |
           cd work
-          OUT=findings.txt
-          : > $OUT
-          echo "===== files by name =====" >> $OUT
-          find dec -name '*.smali' | grep -iE 'antigravity|vm|avf|terminal|ssh|language|agent' \
-            | grep -vE 'androidx|android/support|com/google/android/material|gms|play' >> $OUT
-          echo >> $OUT
-          echo "===== who references VirtualMachine* / MENAGE_TERMINAL =====" >> $OUT
-          grep -rl 'android/system/virtualmachine\|virtualization/terminal\|MANAGE_TERMINAL' dec --include='*.smali' >> $OUT
-          echo >> $OUT
-          echo "===== strings that matter =====" >> $OUT
-          for s in LANGUAGE_SERVER ANTIGRAVITY ssh droid '/mnt/shared' setup_terminal vm_status SHARE_DIRECTORY; do
-            echo "--- $s ---" >> $OUT
-            grep -rn --include='*.smali' -i "$s" dec 2>/dev/null | head -40 >> $OUT
-            echo >> $OUT
-          done
-          wc -l $OUT
+          : > chain.txt
+          echo "=== every file referencing SshBridgeImpl ===" >> chain.txt
+          grep -rl 'SshBridgeImpl' dec --include='*.smali' >> chain.txt
+          echo >> chain.txt
+          echo "=== call sites of .connect( / .exec( on the ssh bridge ===" >> chain.txt
+          grep -rn --include='*.smali' -E 'Lcom/google/android/apps/antigravity/vm/terminal/ssh/[A-Za-z$]*;->(connect|exec|disconnect|isAlive|registerListener|unregisterListener|cancel)\(' dec >> chain.txt
+          echo >> chain.txt
+          echo "=== TerminalVmManagerImpl / TerminalSshClientImpl 谁被实例化 ===" >> chain.txt
+          grep -rn --include='*.smali' 'TerminalVmManagerImpl\|TerminalSshClientImpl\|AvfVmManagerImpl' dec >> chain.txt
+          echo >> chain.txt
+          echo "=== SSH key pair / port / host constants ===" >> chain.txt
+          grep -rn --include='*.smali' -E 'vm_ssh_id_rsa|zerog_vm_ssh|ssh_host|ssh_port|"droid"|"localhost"|"127\.0\.0\.1"|2222' dec >> chain.txt
+          echo >> chain.txt
+          echo "=== SshKeyPair producer ===" >> chain.txt
+          grep -rn --include='*.smali' 'SshKeyPair' dec >> chain.txt
+          wc -l chain.txt
 
-      - name: dump the TerminalVmManager + AvfVmManager classes
+      - name: bundle the interesting smali classes
         run: |
           cd work
-          D=vmmanagers.txt
-          : > $D
-          for f in $(find dec -path '*antigravity/vm*' -name '*.smali'); do
-            echo "########## $f ##########" >> $D
-            cat "$f" >> $D
-            echo >> $D
+          rm -rf bundle && mkdir -p bundle
+          # any class whose body mentions the SSH bridge, plus the vm/ and related packages
+          for f in $(grep -rl 'SshBridgeImpl\|vm/terminal\|virtualmachine' dec --include='*.smali'); do
+            rel=$(echo "$f" | sed 's|^dec/||' | tr '/' '_')
+            cp "$f" "bundle/$rel"
           done
-          S=sshclient.txt
-          : > $S
-          for f in $(find dec -path '*antigravity/vm/terminal/ssh*' -name '*.smali'); do
-            echo "########## $f ##########" >> $S
-            cat "$f" >> $S
-            echo >> $S
+          # classes that define the managers / keys
+          for f in $(grep -rl 'TerminalVmManagerImpl\|AvfVmManagerImpl\|SshKeyPair\|TerminalSshClientImpl\|guest_companion' dec --include='*.smali'); do
+            rel=$(echo "$f" | sed 's|^dec/||' | tr '/' '_')
+            cp "$f" "bundle/$rel"
           done
-          wc -l $D $S
-          echo '--- interfaces of TerminalVmManager (method signatures only) ---'
-          grep -E '\.method|\.field' $D | head -80
+          echo "bundled files: $(ls bundle | wc -l)"
+          ls -la bundle | head -40
+          du -sh bundle
 
-      - name: publish results into the repo (artifacts are not reachable from the phone)
+      - name: publish into the repo
         run: |
-          mkdir -p out
-          cp work/findings.txt work/vmmanagers.txt work/sshclient.txt out/ 2>/dev/null || true
-          cd out
-          ls -l
+          mkdir -p out/smali
+          cp work/chain.txt out/chain.txt
+          cp -r work/bundle/* out/smali/ 2>/dev/null || true
+          cp work/findings.txt out/ 2>/dev/null || true
+          du -sh out/smali || true
           git config user.email "actions@github.com"
           git config user.name "github-actions"
-          cd ..
           git add out || true
-          git commit -m "decompile findings" || echo "nothing to commit"
+          git commit -m "decompile: call chain + bundled smali" || echo "nothing to commit"
           git push || echo "push failed"
