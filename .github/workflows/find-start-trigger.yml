@@ -1,0 +1,54 @@
+name: find-start-trigger
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch + decode with resources
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          java -jar apktool.jar d -f -o full src/com.google.android.apps.antigravity.apk > /dev/null 2>&1 || true
+          java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk > /dev/null
+      - name: find who triggers bootVm and the start-service screen
+        run: |
+          set +e
+          cd work
+          : > trig.txt
+          echo '=== who calls djl.b() (boot VM) ===' >> trig.txt
+          grep -rn --include='*.smali' 'Ldjl;->b()V' dec >> trig.txt
+          echo >> trig.txt
+          echo '=== who calls djl.e() (onWorkspaceConfirmed) ===' >> trig.txt
+          grep -rn --include='*.smali' 'Ldjl;->e()V' dec >> trig.txt
+          echo >> trig.txt
+          echo '=== start-service strings ===' >> trig.txt
+          grep -n 'starting_language_server' full/res/values/strings.xml >> trig.txt
+          echo >> trig.txt
+          for nm in starting_language_server_title starting_language_server_desc; do
+            id=$(sed -n "s/.*name=\"$nm\"[^>]*id=\"\([^\"]*\)\".*/\1/p" full/res/values/public.xml | head -1)
+            echo "--- $nm = $id ---" >> trig.txt
+            [ -n "$id" ] && grep -rn --include='*.smali' "$id" dec | head -5 >> trig.txt
+          done
+          echo >> trig.txt
+          echo '=== every caller of djl methods (surface) ===' >> trig.txt
+          grep -rn --include='*.smali' -E 'Ldjl;->[a-z]\(' dec | head -40 >> trig.txt
+          wc -l trig.txt
+          head -60 trig.txt
+      - name: publish
+        run: |
+          cp work/trig.txt out/trig.txt
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add out/trig.txt
+          git commit -m "find start-service trigger" || echo nothing
+          git push || echo push-failed
