@@ -47,4 +47,6 @@ patched 55 sites in 28 files
   android/os/Build$VERSION                      FIELD SDK_INT_FULL                 x3
   android/view/accessibility/AccessibilityNodeInfo$AccessibilityAction FIELD ACTION_SCROLL_IN_DIRECTION   x1
   android/view/accessibility/AccessibilityNodeInfo$AccessibilityAction FIELD ACTION_SET_EXTENDED_SELECTION x1
-key path -> /sdcard/agy : 2 site(s)
+ssh key -> /sdcard/agy          : 2 site(s)
+workspace uri pinned        : 1 site(s)
+workspace h() -> true       : 1 site(s)
