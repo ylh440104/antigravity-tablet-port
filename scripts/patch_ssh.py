@@ -203,11 +203,18 @@ def patch_setup_completed(path):
             if lines[j].strip() == 'return-void':
                 ins = j
                 break
-        # NOTE: we deliberately do NOT write Ldjl;->n here (it is final) and do not
-        # inject state transitions. The APP_DIRECTORY step is selected in
-        # djl.a(Lgaq;) and is neutralised by patch_djl_step_source().
-        block = []
+        # Pin the workspace Uri, then run the real onWorkspaceConfirmed() so all the
+        # Boolean state flows (g/i/j/k) settle exactly like a successful confirm.
+        # We never touch the final field `n`.
+        block = [
+            '    const-string v0, "file:///sdcard/agy"\n',
+            '    invoke-static {v0}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;\n',
+            '    move-result-object v0\n',
+            '    iput-object v0, p0, Ldjl;->l:Landroid/net/Uri;\n',
+            '    invoke-virtual {p0}, Ldjl;->e()V\n',
+        ]
         lines[ins:ins] = block
+        changed += 1
 
     if changed:
         with open(path, 'w', encoding='utf-8') as f:
@@ -486,6 +493,7 @@ def main():
             kp += patch_key_path(p)
             ob += patch_observer(p)
             st += patch_start_terminal(p)
+            sc += patch_setup_completed(p)
             ss += patch_setup_step(p)
             wh += patch_workspace_h(p)
             st2 += patch_djl_step_source(p)
