@@ -347,7 +347,8 @@ def patch_djl_step_source(path):
         if not m:
             continue
         indent, label = m.groups()
-        window = ''.join(lines[j:j + 12])
+        # the Ldjj;->d reference sits ~16 lines below the branch, so scan wider
+        window = ''.join(lines[j:j + 40])
         if 'Ldjj;->d:' not in window:
             continue
         lines[j] = '%sgoto %s\n' % (indent, label)
