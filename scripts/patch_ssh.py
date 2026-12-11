@@ -181,7 +181,6 @@ def main():
             kp += patch_key_path(p)
             ob += patch_observer(p)
             st += patch_start_terminal(p)
-            ni += patch_dcu_intents(p)
     print('key path -> %s : %d site(s)' % (KEYDIR, kp))
     print('registerContentObserver nop-ed   : %d site(s)' % ob)
     print('Terminal-app startActivity nop-ed: %d site(s)' % st)
