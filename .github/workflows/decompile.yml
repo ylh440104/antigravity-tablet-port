@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   decompile:
@@ -69,12 +69,15 @@ jobs:
           echo '--- interfaces of TerminalVmManager (method signatures only) ---'
           grep -E '\.method|\.field' $D | head -80
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: decompile-findings
-          path: |
-            work/findings.txt
-            work/vmmanagers.txt
-            work/sshclient.txt
-          compression-level: 6
-          retention-days: 7
+      - name: publish results into the repo (artifacts are not reachable from the phone)
+        run: |
+          mkdir -p out
+          cp work/findings.txt work/vmmanagers.txt work/sshclient.txt out/ 2>/dev/null || true
+          cd out
+          ls -l
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          cd ..
+          git add out || true
+          git commit -m "decompile findings" || echo "nothing to commit"
+          git push || echo "push failed"
