@@ -1,0 +1,59 @@
+name: auth
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: fetch + decode
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk > /dev/null
+
+      - name: locate auth code
+        run: |
+          cd work
+          : > auth.txt
+          for s in 'OAuthActivity' 'CustomTabs' 'accounts.google.com' 'GoogleAuthUtil' \
+                   'AccountManager' 'oauth2' 'isGooglePlayServicesAvailable' \
+                   'GoogleApiAvailability' 'antigravity://' 'oauth-success' 'auth-success' \
+                   'client_id' 'openid' 'WebView'; do
+            echo "########## $s ##########" >> auth.txt
+            grep -rln --include='*.smali' -F "$s" dec 2>/dev/null | head -15 >> auth.txt
+            echo >> auth.txt
+          done
+          cat auth.txt
+
+      - name: dump auth-related classes
+        run: |
+          cd work
+          rm -rf ab && mkdir -p ab
+          for f in $(grep -rln --include='*.smali' -E 'OAuthActivity|CustomTabs|GoogleAuthUtil|isGooglePlayServicesAvailable|oauth-success|auth-success|accounts\.google\.com' dec 2>/dev/null); do
+            rel=$(echo "$f" | sed 's|^dec/||' | tr '/' '_')
+            cp "$f" "ab/$rel"
+          done
+          echo "auth classes: $(ls ab | wc -l)"
+          du -sh ab
+
+      - name: publish
+        run: |
+          rm -rf out/auth
+          mkdir -p out/auth
+          cp -r work/ab/* out/auth/ 2>/dev/null || true
+          cp work/auth.txt out/auth.txt 2>/dev/null || true
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add out || true
+          git commit -m "auth: locate oauth classes" || echo nothing
+          git push || echo push-failed
