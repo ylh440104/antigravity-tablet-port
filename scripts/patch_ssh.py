@@ -68,6 +68,52 @@ def patch_key_path(path):
     return n
 
 
+def patch_trace_confirm(path):
+    """Instrumentation only: log at the top of SetupViewModel.e() so we can tell
+    whether the Confirm tap actually reaches onWorkspaceConfirmed()."""
+    with open(path, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    if not any(re.match(r'^\.class\b[^\n]*\bLdjl;\s*$', l) for l in lines):
+        return 0
+    target = '.method public final e()V'
+    for i, l in enumerate(lines):
+        if l.strip() != target:
+            continue
+        if i + 3 < len(lines) and 'AGPORT-e' in ''.join(lines[i:i + 12]):
+            return 0
+        lines[i + 1:i + 1] = [
+            '\n    const-string v0, "AGPORT-e"\n',
+            '\n    const-string v1, "onWorkspaceConfirmed CALLED"\n',
+            '\n    invoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I\n',
+        ]
+        with open(path, 'w', encoding='utf-8') as f:
+            f.writelines(lines)
+        return 1
+    return 0
+
+
+def patch_trace_h(path):
+    """Instrumentation only: log inside WorkspaceManagerImpl.h(Uri)."""
+    with open(path, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    if not any(re.match(r'^\.class\b[^\n]*\bLdmm;\s*$', l) for l in lines):
+        return 0
+    target = '.method public final h(Landroid/net/Uri;)Z'
+    for i, l in enumerate(lines):
+        if l.strip() != target:
+            continue
+        if i + 3 < len(lines) and 'AGPORT-h' in ''.join(lines[i:i + 12]):
+            return 0
+        lines[i + 1:i + 1] = [
+            '\n    const-string v0, "AGPORT-h"\n',
+            '\n    invoke-static {v0}, Landroid/util/Log;->d(Ljava/lang/String;)I\n',
+        ]
+        with open(path, 'w', encoding='utf-8') as f:
+            f.writelines(lines)
+        return 1
+    return 0
+
+
 def patch_default_workspace(path):
     """cjm.h() is the default workspace Uri used by step 3 when none is chosen.
 
@@ -162,7 +208,7 @@ def patch_workspace_h(path):
 
 def main():
     root = sys.argv[1]
-    kp = uri = hh = dw = 0
+    kp = uri = hh = dw = tr = 0
     for dirpath, _, names in os.walk(root):
         for n in names:
             if not n.endswith('.smali'):
@@ -172,10 +218,13 @@ def main():
             uri += patch_workspace_uri(p)
             hh += patch_workspace_h(p)
             dw += patch_default_workspace(p)
+            tr += patch_trace_confirm(p)
+            tr += patch_trace_h(p)
     print('ssh key -> %s          : %d site(s)' % (KEYDIR, kp))
     print('workspace uri pinned        : %d site(s)' % uri)
     print('workspace h() -> true       : %d site(s)' % hh)
     print('default workspace -> primary:agy : %d site(s)' % dw)
+    print('trace hooks installed            : %d site(s)' % tr)
 
 
 if __name__ == '__main__':
