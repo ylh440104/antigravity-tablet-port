@@ -1,0 +1,34 @@
+=== smali readers of setup_completed ===
+dec/smali_classes2/dis.smali:234:    const-string v0, "setup_completed"
+dec/smali_classes2/djl.smali:110:    const-string p2, "setup_completed"
+
+=== string resources mentioning folder / workspace ===
+122:    <string name="not_selected">Not selected</string>
+134:    <string name="reveal_folder_failed">Failed to open folder in file manager</string>
+135:    <string name="reveal_folder_invalid_path">Could not resolve file path</string>
+138:    <string name="selected">Selected</string>
+141:    <string name="setup_step_app_directory_desc">Select a dedicated folder on your device to store project metadata, agent configurations, and runtime logs.</string>
+146:    <string name="setup_step_start_service_desc">Start the language server and background services to finish setup and open your workspace.</string>
+153:    <string name="starting_language_server_desc">Initializing the workspace, runtime resources and backend services.</string>
+175:    <string name="vm_setup_change_folder_button">Change folder</string>
+177:    <string name="vm_setup_select_folder_button">Select folder</string>
+179:    <string name="vm_setup_unsupported_storage_message">The selected folder is on an unsupported third-party storage provider. Antigravity and Terminal require a local directory on your device internal storage or physical SD card. Please choose another folder.</string>
+180:    <string name="vm_setup_unsupported_storage_select_again">Select Again</string>
+182:    <string name="vm_setup_workspace_desc">Select a dedicated folder on your device to store project metadata, agent configurations, and runtime logs. The folder will be shared with Terminal App.</string>
+183:    <string name="vm_setup_workspace_full_path_line">Full path: %1$s</string>
+184:    <string name="vm_setup_workspace_hidden_folder_hint">Config files will be stored in a hidden folder \"%1$s\" to keep your directory organized</string>
+185:    <string name="vm_setup_workspace_subfolder_line">%1$s/ (Auto created)</string>
+186:    <string name="vm_setup_workspace_title">App directory</string>
+187:    <string name="vm_setup_workspace_unmounted_desc">The app config directory \"%1$s\" has been selected, but it is currently not shared with the Terminal App. Please confirm to share access and continue.</string>
+
+=== string ids for those names ===
+reveal_folder_failed = 0x7f11015f
+reveal_folder_invalid_path = 0x7f110160
+vm_setup_change_folder_button = 0x7f110193
+vm_setup_select_folder_button = 0x7f110195
+vm_setup_workspace_desc = 0x7f11019a
+vm_setup_workspace_full_path_line = 0x7f11019b
+vm_setup_workspace_hidden_folder_hint = 0x7f11019c
+vm_setup_workspace_subfolder_line = 0x7f11019d
+vm_setup_workspace_title = 0x7f11019e
+vm_setup_workspace_unmounted_desc = 0x7f11019f
