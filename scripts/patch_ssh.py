@@ -218,6 +218,52 @@ def patch_setup_completed(path):
     return changed
 
 
+def patch_setup_step(path):
+    """Skip the "Select folder" step of the setup wizard.
+
+    The wizard is a Compose state machine in `dis` driven by Ldjj.ordinal():
+        0 -> POST_NOTIFICATIONS dance
+        1 -> SetupViewModel.b()
+        2 -> show "Select folder" for djl.l            <-- stuck here
+        3 -> putBoolean("setup_completed", true) + state=DONE
+
+    Step 2 only renders a folder picker; it never advances on its own because the
+    folder can never be "shared with the Terminal app". We rewrite that branch to
+    call SetupViewModel.e() (onWorkspaceConfirmed) directly, which performs the
+    step-3 transition.
+    """
+    with open(path, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    if not any('Ldjl;->m:Lgml;' in l for l in lines):
+        return 0
+    if not any(re.match(r'^\.class\b[^\n]*\bLdis;\s*$', l) for l in lines):
+        return 0
+    # locate  :cond_2  ...  goto :goto_0   block
+    try:
+        start = next(i for i, l in enumerate(lines) if l.strip() == ':cond_2'
+                     and i > 60)
+    except StopIteration:
+        return 0
+    end = start
+    while end < len(lines) and lines[end].strip() != 'goto :goto_0':
+        end += 1
+    if end >= len(lines):
+        return 0
+    indent = re.match(r'(\s*)', lines[start + 1]).group(1)
+    new_block = [
+        indent + ':cond_2\n',
+        indent + 'check-cast v1, Ldjl;\n',
+        '\n',
+        indent + 'invoke-virtual {v1}, Ldjl;->e()V\n',
+        '\n',
+        indent + 'goto :goto_0\n',
+    ]
+    lines[start:end + 1] = new_block
+    with open(path, 'w', encoding='utf-8') as f:
+        f.writelines(lines)
+    return 1
+
+
 def patch_observer(path):
     with open(path, encoding='utf-8', errors='replace') as f:
         lines = f.readlines()
@@ -240,7 +286,7 @@ def patch_observer(path):
 
 def main():
     root = sys.argv[1]
-    kp = ob = st = ni = sc = 0
+    kp = ob = st = ni = sc = ss = 0
     for dirpath, _, names in os.walk(root):
         for n in names:
             if not n.endswith('.smali'):
@@ -250,11 +296,13 @@ def main():
             ob += patch_observer(p)
             st += patch_start_terminal(p)
             sc += patch_setup_completed(p)
+            ss += patch_setup_step(p)
     print('key path -> %s : %d site(s)' % (KEYDIR, kp))
     print('registerContentObserver nop-ed   : %d site(s)' % ob)
     print('Terminal-app startActivity nop-ed: %d site(s)' % st)
     print('Terminal Intent builders -> null  : %d method(s)' % ni)
     print('onboarding skipped (setup_completed): %d site(s)' % sc)
+    print('setup step2 -> auto confirm        : %d site(s)' % ss)
     if not kp:
         print('WARNING: SshKeyUtil getFilesDir not found')
     if not ob:
