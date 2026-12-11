@@ -1,0 +1,59 @@
+name: dump-dgh
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch + decode
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk >/dev/null
+      - name: dump dgh / dge and their readers
+        run: |
+          cd work
+          OUT=dgh.txt
+          : > $OUT
+          echo '################ dgh: who reads djl state ################' >> $OUT
+          grep -n -E 'Ldjl;->|Ldji;|Ldjj;->|Ldjc;->|Ldjg;->|Ldje;->|Ldjf;->' dec/smali_classes2/dgh.smali >> $OUT 2>/dev/null || true
+          echo >> $OUT
+          echo '################ dgh: branch instructions around those reads ################' >> $OUT
+          for ln in $(grep -n -E 'Ldjl;->' dec/smali_classes2/dgh.smali | cut -d: -f1); do
+            s=$((ln-12)); [ $s -lt 1 ] && s=1
+            e=$((ln+40))
+            echo "----- dgh around $ln -----" >> $OUT
+            sed -n "${s},${e}p" dec/smali_classes2/dgh.smali >> $OUT
+            echo >> $OUT
+          done
+          echo >> $OUT
+          echo '################ who calls dgh / dge ################' >> $OUT
+          grep -rn --include='*.smali' -E 'Ldgh;|Ldge;' dec | grep -vE '^dec/smali_classes2/(dgh|dge)\.smali' | head -40 >> $OUT || true
+          echo >> $OUT
+          echo '################ dge: its djl reads with context ################' >> $OUT
+          for ln in $(grep -n -E 'Ldjl;->' dec/smali_classes2/dge.smali | cut -d: -f1); do
+            s=$((ln-10)); [ $s -lt 1 ] && s=1
+            e=$((ln+30))
+            echo "----- dge around $ln -----" >> $OUT
+            sed -n "${s},${e}p" dec/smali_classes2/dge.smali >> $OUT
+            echo >> $OUT
+          done
+          wc -l $OUT
+      - name: publish
+        run: |
+          mkdir -p out
+          cp work/dgh.txt out/dgh.txt
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add out/dgh.txt
+          git commit -m "dump dgh/dge app-directory screen" || echo nothing
+          git push || echo push-failed
