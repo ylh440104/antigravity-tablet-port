@@ -1,4 +1,4 @@
-patched 53 sites in 26 files
+patched 55 sites in 28 files
   android/app/ActivityOptions                   setAllowPassThroughOnTouchOutside(Z)V x1
   android/app/ActivityOptions                   setShareIdentityEnabled(Z)Landroid/app/ActivityOptions; x1
   android/app/ApplicationExitInfo               getAnrInfo()Landroid/app/ApplicationExitInfo$AnrInfo; x1
@@ -8,6 +8,7 @@ patched 53 sites in 26 files
   android/app/PictureInPictureUiState           isTransitioningToPip()Z          x1
   android/app/job/JobInfo$Builder               setTraceTag(Ljava/lang/String;)Landroid/app/job/JobInfo$Builder; x1
   android/app/job/JobScheduler                  forNamespace(Ljava/lang/String;)Landroid/app/job/JobScheduler; x1
+  android/content/Context                       checkSelfPermission(Ljava/lang/String;)I x2
   android/system/virtualmachine/VirtualMachine  connectVsock(J)Landroid/os/ParcelFileDescriptor; x3
   android/system/virtualmachine/VirtualMachine  getConsoleOutput()Ljava/io/InputStream; x1
   android/system/virtualmachine/VirtualMachine  getLogOutput()Ljava/io/InputStream; x1
@@ -50,3 +51,4 @@ key path -> /sdcard/agy : 2 site(s)
 registerContentObserver nop-ed   : 5 site(s)
 Terminal-app startActivity nop-ed: 1 site(s)
 Terminal Intent builders -> null  : 0 method(s)
+onboarding skipped (setup_completed): 1 site(s)
