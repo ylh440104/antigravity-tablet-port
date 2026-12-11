@@ -1,0 +1,65 @@
+name: route
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  route:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: fetch + decode with resources
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          java -jar apktool.jar d -f -o full src/com.google.android.apps.antigravity.apk > /dev/null 2>&1 || true
+          java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk > /dev/null
+
+      - name: find every reader of setup_completed and of "Select folder"
+        run: |
+          cd work
+          : > route.txt
+          echo '=== smali readers of setup_completed ===' >> route.txt
+          grep -rn --include='*.smali' 'setup_completed' dec >> route.txt || true
+          echo >> route.txt
+          echo '=== string resources mentioning folder / workspace ===' >> route.txt
+          grep -rn 'name="[^"]*"' full/res/values/strings.xml 2>/dev/null | grep -iE 'folder|workspace|select' | head -20 >> route.txt || true
+          echo >> route.txt
+          echo '=== string ids for those names ===' >> route.txt
+          for nm in $(grep -rho 'name="[^"]*"' full/res/values/strings.xml 2>/dev/null | sed 's/name="//;s/"//' | grep -iE 'folder|workspace' | head -10); do
+            id=$(sed -n "s/.*name=\"$nm\"[^>]*id=\"\([^\"]*\)\".*/\1/p" full/res/values/public.xml | head -1)
+            echo "$nm = $id" >> route.txt
+          done
+          cat route.txt
+
+      - name: dump candidates
+        run: |
+          cd work
+          rm -rf rt && mkdir -p rt
+          for f in $(grep -rl --include='*.smali' 'setup_completed' dec 2>/dev/null); do
+            rel=$(echo "$f" | sed 's|^dec/||' | tr '/' '_')
+            cp "$f" "rt/$rel"
+          done
+          ls -l rt
+          echo '--- dis.smali methods ---'
+          for f in rt/*dis*.smali; do
+            [ -f "$f" ] && grep -E '^\.method|^\.field' "$f" | head -40
+          done
+
+      - name: publish
+        run: |
+          rm -rf out/rt && mkdir -p out/rt
+          cp -r work/rt/* out/rt/ 2>/dev/null || true
+          cp work/route.txt out/route.txt || true
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add out || true
+          git commit -m "route: setup_completed readers" || echo nothing
+          git push || echo push-failed
