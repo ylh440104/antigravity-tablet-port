@@ -39,22 +39,30 @@ def patch_key_path(path):
         return 0
     if not any(re.match(r'^\.class\b[^\n]*\bLdld;\s*$', l) for l in lines):
         return 0
+    # only b(Context) and c(Context) build the key paths; a(Context) must stay untouched
+    TARGETS = (r'\sb\(Landroid/content/Context;\)', r'\bc\(Landroid/content/Context;\)')
     out = []
     n = 0
     pending_reg = None
+    inside = False
     for line in lines:
-        if GETFILES in line and 'invoke-virtual' in line:
+        s = line.strip()
+        if s.startswith('.method'):
+            inside = any(re.search(t, s) for t in TARGETS)
+        elif s == '.end method':
+            inside = False
+        if inside and GETFILES in line and 'invoke-virtual' in line:
             m = re.match(r'^(\s*)invoke-virtual\s+\{(\S+)\},\s+' + re.escape(GETFILES) + r'\s*$', line.rstrip('\n'))
             if m:
                 pending_reg = m.group(2)
                 continue                      # drop the getFilesDir() call
-        if pending_reg and re.match(r'\s*move-result-object\s+%s\s*$' % re.escape(pending_reg), line.rstrip('\n')):
+        if inside and pending_reg and re.match(r'\s*move-result-object\s+%s\s*$' % re.escape(pending_reg), line.rstrip('\n')):
             indent = re.match(r'(\s*)', line).group(1)
             out.append('%sconst-string %s, "%s"\n' % (indent, pending_reg, KEYDIR))
             pending_reg = None
             n += 1
             continue
-        if FILE_CTOR_OBJ in line:
+        if inside and FILE_CTOR_OBJ in line:
             line = line.replace(FILE_CTOR_OBJ, FILE_CTOR_STR)
         out.append(line)
     if n:
