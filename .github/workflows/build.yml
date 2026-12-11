@@ -51,6 +51,11 @@ jobs:
           echo '--- verify key util patch ---'
           grep -rn 'getExternalFilesDir' dec --include='*.smali' | head -5
           grep -rn 'registerContentObserver' dec --include='*.smali' | head -3
+          echo '--- who builds/forwards the Terminal intent ---'
+          grep -rn --include='*.smali' 'Ldme;->a(Landroid/net/Uri;)' dec | head -5
+          grep -rn --include='*.smali' 'Ldcu;->a(Landroid/net/Uri;)\|Ldcu;->b(Landroid/net/Uri;)' dec | head -5
+          echo '--- startActivity sites excluding known-unrelated ---'
+          grep -rn --include='*.smali' 'startActivity' dec | grep -viE 'licenses|OAuth|WebView' | head -20
 
       - name: rebuild dex
         run: |
