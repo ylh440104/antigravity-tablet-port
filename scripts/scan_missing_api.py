@@ -57,7 +57,7 @@ def members(cls, seen=None):
             continue
         if '(' in s and s.endswith(';'):
             tok = s.split('(')[0].split()[-1]
-            if tok == cls.rsplit('.', 1)[-1]:
+            if tok.rsplit('.', 1)[-1] == cls.rsplit('.', 1)[-1]:
                 tok = '<init>'
             cur, kind = tok, 'm'
         elif s.endswith(';') and ' ' in s and '{' not in s:
