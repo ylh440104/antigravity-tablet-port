@@ -75,6 +75,89 @@ def patch_key_path(path):
     return n
 
 
+def patch_force_completed_state(path):
+    """Make SetupViewModel.e() end in the real "completed" state (Ldjc).
+
+    e() (onWorkspaceConfirmed) sets the state flow at the end:
+
+        834| iget-boolean p0, p0, Ldjl;->n:Z
+        838| if-eqz p0, :cond_0
+        842| sget-object p0, Ldje;->a:Ldje;     # "starting service" spinner
+        846| goto :goto_0
+        849| :cond_0
+        850| new-instance p0, Ldjd;              # checklist START_SERVICE step
+        ...
+        864| invoke-virtual {v0, p0}, Lgml;->d(Ljava/lang/Object;)V
+
+    Neither branch is Ldjc (completed), which is the state that opens the main
+    screen, so the wizard always ends on a spinner. We remove the branch and force
+    the value to Ldjc.
+    """
+    with open(path, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    if not any(re.match(r'^\.class\b[^\n]*\bLdjl;\s*$', l) for l in lines):
+        return 0
+    start = None
+    for i, l in enumerate(lines):
+        if l.strip() == '.method public final e()V':
+            start = i
+            break
+    if start is None:
+        return 0
+    end = start
+    while end < len(lines) and lines[end].strip() != '.end method':
+        end += 1
+    changed = 0
+    for j in range(start, end):
+        s = lines[j].strip()
+        if s == 'if-eqz p0, :cond_0':
+            indent = re.match(r'(\s*)', lines[j]).group(1)
+            lines[j] = '%snop\n' % indent
+            changed += 1
+        elif s == 'sget-object p0, Ldje;->a:Ldje;':
+            indent = re.match(r'(\s*)', lines[j]).group(1)
+            lines[j] = '%ssget-object p0, Ldjc;->a:Ldjc;\n' % indent
+            changed += 1
+    if changed == 2:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.writelines(lines)
+        return 1
+    return 0
+
+
+def patch_auto_confirm_tap(path):
+    """Call e() from the state builder so no tap is needed at all."""
+    with open(path, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    if not any(re.match(r'^\.class\b[^\n]*\bLdjl;\s*$', l) for l in lines):
+        return 0
+    target = '.method public final a(Lgaq;)Ljava/lang/Object;'
+    for i, l in enumerate(lines):
+        if l.strip() != target:
+            continue
+        if 'Ldjl;->e()V' in ''.join(lines[i:i + 10]):
+            return 0
+        ins = i + 1
+        for j in range(i + 1, min(i + 6, len(lines))):
+            if lines[j].strip().startswith('.locals'):
+                ins = j + 1
+                break
+        lines[ins:ins] = [
+            '\n    iget-object v0, p0, Ldjl;->l:Landroid/net/Uri;\n',
+            '\n    if-nez v0, :agport_ok\n',
+            '\n    const-string v0, "file:///sdcard/agy"\n',
+            '\n    invoke-static {v0}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;\n',
+            '\n    move-result-object v0\n',
+            '\n    iput-object v0, p0, Ldjl;->l:Landroid/net/Uri;\n',
+            '\n    :agport_ok\n',
+            '\n    invoke-virtual {p0}, Ldjl;->e()V\n',
+        ]
+        with open(path, 'w', encoding='utf-8') as f:
+            f.writelines(lines)
+        return 1
+    return 0
+
+
 def patch_motionevent_obtain(path):
     with open(path, encoding='utf-8', errors='replace') as f:
         lines = f.readlines()
@@ -102,7 +185,7 @@ def patch_motionevent_obtain(path):
 
 def main():
     root = sys.argv[1]
-    kp = me = 0
+    kp = me = fs = ac = 0
     for dirpath, _, names in os.walk(root):
         for n in names:
             if not n.endswith('.smali'):
@@ -110,8 +193,12 @@ def main():
             p = os.path.join(dirpath, n)
             kp += patch_key_path(p)
             me += patch_motionevent_obtain(p)
+            fs += patch_force_completed_state(p)
+            ac += patch_auto_confirm_tap(p)
     print('ssh key -> %s          : %d site(s)' % (KEYDIR, kp))
     print('MotionEvent.obtain 16->14 args : %d site(s)' % me)
+    print('force state -> Ldjc (completed) : %d site(s)' % fs)
+    print('auto-confirm (no tap needed)    : %d site(s)' % ac)
 
 
 if __name__ == '__main__':
