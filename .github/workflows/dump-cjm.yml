@@ -1,0 +1,43 @@
+name: dump-cjm
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch + decode
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk >/dev/null
+      - name: dump cjm.h
+        run: |
+          cd work
+          : > cjm.txt
+          echo '=== cjm method h() ===' >> cjm.txt
+          awk '/^\.method.* h\(\)Landroid\/net\/Uri;/,/^\.end method/' dec/smali_classes2/cjm.smali >> cjm.txt
+          echo >> cjm.txt
+          echo '=== all methods of cjm containing Uri ===' >> cjm.txt
+          grep -n '^\.method' dec/smali_classes2/cjm.smali | head -40 >> cjm.txt
+          echo >> cjm.txt
+          echo '=== where Documents is built ===' >> cjm.txt
+          grep -n -i 'externalstorage\|Documents\|primary' dec/smali_classes2/cjm.smali | head -20 >> cjm.txt
+          wc -l cjm.txt
+          cat cjm.txt
+      - name: publish
+        run: |
+          cp work/cjm.txt out/cjm.txt
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add out/cjm.txt
+          git commit -m "dump cjm.h default workspace uri" || echo nothing
+          git push || echo push-failed
