@@ -95,7 +95,7 @@ def main():
                         continue
                     m = FREF.search(line)
                     if m:
-                        _, cls, fld, typ = m.groups()
+                        cls, fld, typ = m.groups()
                         if not cls.startswith(('androidx/', 'android/support/')):
                             frefs[cls][fld + ':' + typ].add(p)
     print('scanned %d smali files, %d classes (methods), %d classes (fields)' % (
