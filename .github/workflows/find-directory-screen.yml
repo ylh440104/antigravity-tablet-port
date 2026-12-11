@@ -1,0 +1,46 @@
+name: find-directory-screen
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: decode source including resources
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          java -jar apktool.jar d -f -o full src/com.google.android.apps.antigravity.apk > /dev/null 2>&1
+          java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk > /dev/null
+      - name: find directory strings and state consumers
+        run: |
+          cd work
+          : > dirs.txt
+          echo '=== directory/workspace/action strings ===' >> dirs.txt
+          grep -rn -iE '<string[^>]*>[^<]*(add|select|choose|confirm|directory|workspace)[^<]*</string>' full/res/values* 2>/dev/null | head -100 >> dirs.txt || true
+          echo >> dirs.txt
+          echo '=== resource IDs ===' >> dirs.txt
+          grep -rn -iE 'add_directory|select_directory|add_workspace|select_workspace|setup_step' full/res/values* 2>/dev/null | head -100 >> dirs.txt || true
+          echo >> dirs.txt
+          echo '=== djl state and caller readers ===' >> dirs.txt
+          grep -rn --include='*.smali' -E 'Ldjl;->m:Lgml;|Ldjl;->n:Z|Ldjj;->' dec | head -100 >> dirs.txt || true
+          echo >> dirs.txt
+          echo '=== enum/state names ===' >> dirs.txt
+          grep -rn --include='*.smali' -E 'ADD_DIRECTORY|SELECT_DIRECTORY|WORKSPACE|SETUP|ONBOARDING' dec/smali_classes2 2>/dev/null | grep -E 'const-string|\.enum' | head -100 >> dirs.txt || true
+          cat dirs.txt
+      - name: publish
+        run: |
+          cp work/dirs.txt out/dirs.txt
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add out/dirs.txt
+          git commit -m "inspect directory screen state" || echo nothing
+          git push || echo push-failed
