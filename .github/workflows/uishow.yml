@@ -1,0 +1,59 @@
+name: uishow
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  uishow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: fetch + decode
+        run: |
+          mkdir -p work/src
+          gh release download src-v1 --repo "$GITHUB_REPOSITORY" --pattern 'input.xapk' --dir work
+          cd work && python3 -c "import zipfile;zipfile.ZipFile('input.xapk').extractall('src')"
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          java -jar apktool.jar d -r -f -o dec src/com.google.android.apps.antigravity.apk > /dev/null
+          find dec -name '*.smali' | wc -l
+
+      - name: find the onboarding / app-directory screen
+        run: |
+          cd work
+          : > ui.txt
+          for s in 'App directory' 'Get started' 'Config files will be stored' 'Full path:' 'Change folder' 'agy' '.gemini'; do
+            echo "########## $s ##########" >> ui.txt
+            grep -rln --include='*.smali' -F "$s" dec 2>/dev/null | head -12 >> ui.txt
+            echo >> ui.txt
+          done
+          cat ui.txt
+
+      - name: dump those classes
+        run: |
+          cd work
+          rm -rf uib && mkdir -p uib
+          for f in $(grep -rln --include='*.smali' -E 'App directory|Get started|Config files will be stored|Full path:' dec 2>/dev/null); do
+            rel=$(echo "$f" | sed 's|^dec/||' | tr '/' '_')
+            cp "$f" "uib/$rel"
+          done
+          ls uib | head -20
+          echo '--- who calls bootVm / how is state consumed ---'
+          grep -rn --include='*.smali' -E 'Ldme;->b\(|Ldme;->f\(|Ldme;->k\(' dec | head -20 > callers.txt
+          cat callers.txt
+
+      - name: publish
+        run: |
+          mkdir -p out/uib
+          cp -r work/uib/* out/uib/ 2>/dev/null || true
+          cp work/ui.txt out/ 2>/dev/null || true
+          cp work/callers.txt out/ 2>/dev/null || true
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add out || true
+          git commit -m "uishow: onboarding screen classes" || echo nothing
+          git push || echo push-failed
